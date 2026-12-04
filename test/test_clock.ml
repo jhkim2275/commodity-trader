@@ -1,5 +1,8 @@
 (* Tests for Clock. *)
 
+(* TODO (Task 6, Connie): test [pause], [resume], and [is_paused]: no time is
+   charged while paused, including across repeated pauses. *)
+
 open OUnit2
 open Commodity_trader
 open Types

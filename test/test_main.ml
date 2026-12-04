@@ -17,5 +17,8 @@ let () =
            Test_clock.tests;
            Test_settlement.tests;
            Test_game.tests;
+           Test_history.tests;
+           Test_glossary.tests;
+           Test_leaderboard.tests;
            Test_integration.tests;
          ])

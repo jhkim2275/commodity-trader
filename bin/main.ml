@@ -21,6 +21,9 @@ let rec choose_duration () =
       let* () = Lwt_io.printl "Please type 2, 5, or 10." in
       choose_duration ()
 
+(* TODO (Task 11, Wyatt): after the run, save the score with
+   [Leaderboard.add_and_save] and print [Render.leaderboard]. *)
+
 (** Plays one run: create the game, run the live loop, show the result. *)
 let play duration =
   let start = Loop.now () in
@@ -30,6 +33,9 @@ let play duration =
   let* () = Lwt_io.printl "Type \"help\" for commands." in
   let* reason = Loop.run game in
   Lwt_io.printl (Render.game_over reason !game)
+
+(* TODO (Task 10, Wyatt): after a run, offer to play again, going back to
+   [choose_duration] with a completely fresh game. *)
 
 (** Shows the welcome screen, asks for a game length, and plays one run. *)
 let main () =

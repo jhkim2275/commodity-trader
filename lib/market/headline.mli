@@ -27,5 +27,9 @@ val draw : deck -> t * deck
 (** [draw d] is the top headline and the rest of the deck. When [d] is empty it
     is refreshed with [new_deck ()] first, so play never runs out. *)
 
+val shuffle : Random.State.t -> deck -> deck
+(** [shuffle rng d] is [d] with its headlines in a random order chosen by [rng],
+    so each game sees headlines in a different order. *)
+
 val remaining : deck -> int
 (** [remaining d] is how many headlines are left before a refresh. *)

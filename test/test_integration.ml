@@ -2,6 +2,9 @@
    the way the terminal app does. Each module's own behavior is tested in its
    test_<module>.ml; these check that the pieces connect. *)
 
+(* TODO (Tasks 6-7, Connie): add whole-run tests for pause/resume and price
+   history. *)
+
 open OUnit2
 open Commodity_trader
 open Types
@@ -35,6 +38,8 @@ let check_quotes (g : Game.t) =
 let tests =
   "Integration"
   >::: [
+         (* TODO (Task 9, Junghoon): once [next] charges [Game.daily_fee],
+            subtract the fee from the expected cash here. *)
          ( "typed trades move cash at the live quote, and final cash matches"
          >:: fun _ ->
            let g = new_game () in
@@ -49,6 +54,9 @@ let tests =
            assert_equal
              (Portfolio.net_worth g.portfolio (fun c -> (Game.quote g c).bid))
              (Game.final_cash g) );
+         (* TODO (Task 3, Shreya): once refills are shuffled, the headline after
+            a refill is no longer [List.hd Headline.all]; update the last
+            check. *)
          ( "quotes follow the market through every headline and a deck refill"
          >:: fun _ ->
            let days = List.length Headline.all + 1 in

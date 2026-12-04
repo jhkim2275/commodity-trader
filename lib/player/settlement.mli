@@ -7,8 +7,15 @@
 type reason =
   | Time_up  (** The clock reached 0. *)
   | Player_quit  (** The player typed [quit]. *)
+  | Bankrupt  (** Net worth reached $0 (Task 9). *)
 
 val reason_to_string : reason -> string
+
+val bankrupt :
+  Portfolio.t -> sale_price:(Types.commodity -> Types.price) -> bool
+(** [bankrupt p ~sale_price] is [true] when [p]'s net worth (cash, which the
+    daily fee can push below 0, plus every holding valued at [sale_price]) is $0
+    or less. The game ends early when this is [true]. *)
 
 val liquidate :
   Portfolio.t -> sale_price:(Types.commodity -> Types.price) -> Types.price

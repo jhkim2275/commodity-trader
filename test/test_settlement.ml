@@ -4,6 +4,9 @@ open Types
 
 (** [ok r] is the portfolio in [r] for a trade the test expects to succeed, and
     fails the test with the error message if [r] is [Error]. *)
+
+(* TODO (Task 9, Shreya): test [bankrupt] at, above, and below $0, and the
+   [Bankrupt] message. *)
 let ok = function
   | Ok p -> p
   | Error e -> assert_failure (Portfolio.error_to_string e)

@@ -1,5 +1,9 @@
 open Types
 
+type phase =
+  | Playing
+  | Paused
+
 type t = {
   duration : duration;
   day : int;
@@ -10,11 +14,17 @@ type t = {
   bots : (commodity * Bot.t) list;
   portfolio : Portfolio.t;
   clock : Clock.t;
+  phase : phase;
+  history : History.t;
+  seen_terms : Glossary.seen;
   rng : Random.State.t;
 }
 
 let starting_cash = 1_000_000
+let daily_fee = 20_000
 
+(* TODO (Task 3, Shreya): start the deck with [Headline.shuffle rng], so each
+   game has a different headline order. *)
 let create ~seed ~duration ~now =
   let rng = Random.State.make [| seed |] in
   let market = Market.init () in
@@ -33,6 +43,9 @@ let create ~seed ~duration ~now =
     bots;
     portfolio = Portfolio.create ~cash:starting_cash;
     clock = Clock.create duration ~now;
+    phase = Playing;
+    history = History.empty;
+    seen_terms = Glossary.none_seen;
     rng;
   }
 
@@ -52,6 +65,13 @@ let trade_message verb c qty price =
 let after_trade g c qty price verb = function
   | Ok portfolio -> ({ g with portfolio }, [ trade_message verb c qty price ])
   | Error e -> (g, [ Portfolio.error_to_string e ])
+
+(* TODO (Task 3, Shreya): when the deck is empty, refill it with
+   [Headline.shuffle g.rng (Headline.new_deck ())] before drawing, so later
+   passes through the headlines are shuffled too. *)
+
+(* TODO (Task 9, Junghoon): charge [daily_fee] with [Portfolio.pay] each new
+   day, and add a message telling the player the fee was paid. *)
 
 (** [next_day g] draws the next headline, moves the hidden market, and
     re-centers every bot on its commodity's new true value. *)
@@ -86,6 +106,17 @@ let apply (cmd : Command.t) g =
       after_trade g c qty bid "Sold" (Portfolio.sell g.portfolio c ~qty ~bid)
   | Next -> next_day g
   | Status | Help | Quit -> (g, [])
+  | Pause | Resume | History | Glossary ->
+      failwith "TODO (Tasks 6-8, Junghoon): Game.apply for the new commands"
 
 let final_cash g =
   Settlement.liquidate g.portfolio ~sale_price:(fun c -> (quote g c).bid)
+
+let pause ~now g = failwith "TODO (Task 6, Junghoon): Game.pause"
+let resume ~now g = failwith "TODO (Task 6, Junghoon): Game.resume"
+
+let record_history ~now g =
+  failwith "TODO (Task 7, Junghoon): Game.record_history"
+
+let introduce term g = failwith "TODO (Task 8, Junghoon): Game.introduce"
+let settle g = failwith "TODO (Task 9, Junghoon): Game.settle"

@@ -18,6 +18,9 @@ let prompt () =
   let* () = Lwt_io.print "> " in
   Lwt_io.flush Lwt_io.stdout
 
+(* TODO (Tasks 6-7, Wyatt): skip ticks while the game is paused, and call
+   [Game.record_history] after each tick. *)
+
 (** Moves every bot's quote once per [tick_interval], forever. [Lwt.pick]
     cancels it when the run ends. It doesn't print anything, since that would
     scramble what the player is typing; new quotes show up on "status". *)
@@ -25,6 +28,9 @@ let rec ticker game =
   let* () = Lwt_unix.sleep tick_interval in
   game := Game.tick_bots !game;
   ticker game
+
+(* TODO (Task 9, Wyatt): also end the run with [Settlement.Bankrupt] when
+   [Settlement.bankrupt] is true for the current bids. *)
 
 (** Ends the run once the clock expires, even while the player is idle at the
     prompt. *)
@@ -34,6 +40,10 @@ let rec deadline_watcher game =
     let* () = print_lines [ ""; "Time's up!" ] in
     Lwt.return Settlement.Time_up
   else deadline_watcher game
+
+(* TODO (Task 8, Wyatt): the first time anything to do with a term comes up (see
+   [Glossary.term] for each term's trigger), show its tip with [Game.introduce]
+   and pause the game while the player reads it. *)
 
 (** The current status screen (headline, time, market, portfolio). *)
 let status game = Render.status ~now:(now ()) !game
@@ -52,6 +62,8 @@ let respond game (cmd : Command.t) =
       if cmd = Next then
         messages @ [ ""; Render.market g; ""; Render.portfolio g ]
       else messages
+  | Pause | Resume | History | Glossary ->
+      failwith "TODO (Tasks 6-8, Wyatt): Loop.respond for the new commands"
 
 (** Runs typed commands until the player quits, input ends, or time is up. *)
 let rec input_loop game =

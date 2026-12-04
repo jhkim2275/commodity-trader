@@ -8,6 +8,8 @@ let welcome =
       "Reach as many headlines as you can before the clock runs out.";
     ]
 
+(* TODO (Tasks 6-9, Danny): add the pause, resume, history, and glossary
+   commands to this list once they work, and explain the daily living fee. *)
 (* Keep this in sync with [Command.t] when commands are added. *)
 let help =
   String.concat "\n"
@@ -67,6 +69,7 @@ let headline_line (g : Game.t) =
   | None -> "No headline yet. Type next for the first one."
   | Some h -> "Headline: " ^ h.text
 
+(* TODO (Task 6, Danny): show [PAUSED] when [g.phase] is [Paused]. *)
 let status ~now (g : Game.t) =
   String.concat "\n"
     [
@@ -80,6 +83,8 @@ let status ~now (g : Game.t) =
       portfolio g;
     ]
 
+(* TODO (Task 9, Danny): show the [Bankrupt] reason, and the final cash from
+   [Game.settle] instead of [Game.final_cash]. *)
 let game_over reason (g : Game.t) =
   String.concat "\n"
     [
@@ -92,3 +97,7 @@ let game_over reason (g : Game.t) =
         (Types.string_of_price (Game.final_cash g))
         (Types.string_of_price Game.starting_cash);
     ]
+
+let history h = failwith "TODO (Task 7, Danny): Render.history"
+let glossary () = failwith "TODO (Task 8, Danny): Render.glossary"
+let leaderboard d entries = failwith "TODO (Task 11, Danny): Render.leaderboard"

@@ -5,6 +5,10 @@ type t =
   | Status
   | Help
   | Quit
+  | Pause
+  | Resume
+  | History
+  | Glossary
 
 (** [quantity n] is [Some q] if [n] is a positive whole number written with
     digits only, so inputs like ["-1"], ["+5"], or ["0x10"] are rejected. *)
@@ -24,6 +28,8 @@ let trade make c n =
   | _, None -> Error ("Quantity must be a positive whole number: " ^ n)
   | Some com, Some q -> Ok (make com q)
 
+(* TODO (Tasks 6-8, Connie): parse "pause", "resume", "history", and "glossary"
+   into the new commands. *)
 let parse s =
   let words =
     String.lowercase_ascii s
