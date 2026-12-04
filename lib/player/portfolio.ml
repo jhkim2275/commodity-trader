@@ -40,6 +40,8 @@ let sell p c ~qty ~bid =
     let p' = update_holding p c (fun n -> n - qty) in
     Ok { p' with cash = p.cash + (qty * bid) }
 
+let pay p amount = failwith "TODO (Task 9, Shreya): Portfolio.pay"
+
 let net_worth p price_of =
   List.fold_left (fun acc (c, n) -> acc + (n * price_of c)) p.cash p.held
 

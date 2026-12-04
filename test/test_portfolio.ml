@@ -1,3 +1,8 @@
+(* Tests for Portfolio. *)
+
+(* TODO (Task 9, Shreya): test [pay]: it lowers cash by the amount, and can make
+   cash negative. *)
+
 open OUnit2
 open Commodity_trader
 open Types

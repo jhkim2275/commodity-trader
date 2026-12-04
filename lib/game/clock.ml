@@ -9,3 +9,6 @@ let duration_seconds = function
 let create d ~now = now +. duration_seconds d
 let remaining deadline ~now = Float.max 0. (deadline -. now)
 let expired deadline ~now = now >= deadline
+let is_paused c = failwith "TODO (Task 6, Connie): Clock.is_paused"
+let pause c ~now = failwith "TODO (Task 6, Connie): Clock.pause"
+let resume c ~now = failwith "TODO (Task 6, Connie): Clock.resume"

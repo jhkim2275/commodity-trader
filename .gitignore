@@ -8,3 +8,6 @@ NEXT_STEPS.md
 # Coverage output from bisect_ppx
 bisect*.coverage
 _coverage/
+
+# Saved leaderboard scores (Task 11)
+scores.txt

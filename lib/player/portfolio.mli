@@ -16,7 +16,8 @@ val create : cash:Types.price -> t
 (** [create ~cash] is a portfolio with [cash] and no holdings. *)
 
 val cash : t -> Types.price
-(** [cash p] is the cash on hand. *)
+(** [cash p] is the cash on hand. It can be negative after the daily fee (see
+    [pay]), which counts as debt. *)
 
 val holding : t -> Types.commodity -> int
 (** [holding p c] is how many units of [c] the player owns (0 if none). *)
@@ -31,6 +32,11 @@ val buy :
 val sell :
   t -> Types.commodity -> qty:int -> bid:Types.price -> (t, error) result
 (** [sell p c ~qty ~bid] sells [qty] units of [c] at [bid] each. *)
+
+val pay : t -> Types.price -> t
+(** [pay p amount] is [p] with [amount] taken out of cash, used for the daily
+    living fee. Unlike [buy], it always succeeds, even if it makes cash
+    negative. *)
 
 val net_worth : t -> (Types.commodity -> Types.price) -> Types.price
 (** [net_worth p price_of] is cash plus each holding valued at [price_of c]. *)

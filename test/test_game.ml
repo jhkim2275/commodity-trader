@@ -1,5 +1,9 @@
 (* Tests for Game. *)
 
+(* TODO (Tasks 6-9, Junghoon): test [pause], [resume], [record_history],
+   [introduce], [settle], and that buy, sell, and next are rejected while
+   paused. *)
+
 open OUnit2
 open Commodity_trader
 open Types
@@ -38,6 +42,11 @@ let tests =
            let g', msgs = Game.apply (Buy (Gold, 1000)) g in
            assert_equal 1 (List.length msgs);
            assert_bool "game changed" (g' == g) );
+         (* TODO (Task 3, Shreya): once the deck is shuffled, the first headline
+            is no longer [List.hd Headline.all]; check against [g.headline] and
+            its effects instead. *)
+         (* TODO (Task 9, Junghoon): once [next] charges [Game.daily_fee], this
+            test also gets the fee message, and cash drops by the fee. *)
          ( "next shows a headline and moves the market and bots" >:: fun _ ->
            let g, msgs = Game.apply Next (new_game ()) in
            let h = List.hd Headline.all in

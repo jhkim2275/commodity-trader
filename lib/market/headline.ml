@@ -84,3 +84,4 @@ let rec draw = function
   | [] -> draw (new_deck ())
 
 let remaining d = List.length d
+let shuffle rng d = failwith "TODO (Task 3, Shreya): Headline.shuffle"

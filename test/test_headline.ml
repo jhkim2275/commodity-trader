@@ -1,5 +1,8 @@
 (* Tests for Headline. *)
 
+(* TODO (Task 3, Shreya): test [shuffle]: it keeps every headline, and the same
+   seed gives the same order. *)
+
 open OUnit2
 open Commodity_trader
 

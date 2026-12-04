@@ -1,5 +1,8 @@
 (* Tests for Command. *)
 
+(* TODO (Tasks 6-8, Connie): test parsing "pause", "resume", "history", and
+   "glossary". *)
+
 open OUnit2
 open Commodity_trader
 open Types
