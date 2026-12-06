@@ -70,12 +70,10 @@ let after_trade g c qty price verb = function
    [Headline.shuffle g.rng (Headline.new_deck ())] before drawing, so later
    passes through the headlines are shuffled too. *)
 
-(* TODO (Task 9, Junghoon): charge [daily_fee] with [Portfolio.pay] each new
-   day, and add a message telling the player the fee was paid. *)
-
-(** [next_day g] draws the next headline, moves the hidden market, and
-    re-centers every bot on its commodity's new true value. *)
-let next_day g =
+(** [draw_and_move g] draws the next headline, moves the hidden market, and
+    re-centers every bot on its commodity's new true value. It does not change
+    the day, the score, or cash; [next_day] and [settle] both build on it. *)
+let draw_and_move g =
   let headline, deck = Headline.draw g.deck in
   let market = Market.apply_headline g.rng headline g.market in
   let bots =
@@ -84,39 +82,69 @@ let next_day g =
         (c, Bot.reset g.rng ~true_value:(Market.true_value market c) b))
       g.bots
   in
+  (headline, { g with deck; market; bots })
+
+(** [next_day g] starts a new day: the next headline and market move, plus the
+    daily living fee taken from cash. *)
+let next_day g =
+  let headline, g = draw_and_move g in
   let day = g.day + 1 in
   ( {
       g with
       day;
       headlines_reached = g.headlines_reached + 1;
       headline = Some headline;
-      deck;
-      market;
-      bots;
+      portfolio = Portfolio.pay g.portfolio daily_fee;
     },
-    [ Printf.sprintf "Day %d: %s" day headline.text ] )
+    [
+      Printf.sprintf "Day %d: %s" day headline.text;
+      Printf.sprintf "Paid the daily living fee of %s."
+        (string_of_price daily_fee);
+    ] )
 
 let apply (cmd : Command.t) g =
-  match cmd with
-  | Buy (c, qty) ->
+  match (g.phase, cmd) with
+  | Paused, (Buy _ | Sell _ | Next) ->
+      (g, [ "The game is paused. Type \"resume\" first." ])
+  | _, Buy (c, qty) ->
       let { ask; _ } = quote g c in
       after_trade g c qty ask "Bought" (Portfolio.buy g.portfolio c ~qty ~ask)
-  | Sell (c, qty) ->
+  | _, Sell (c, qty) ->
       let { bid; _ } = quote g c in
       after_trade g c qty bid "Sold" (Portfolio.sell g.portfolio c ~qty ~bid)
-  | Next -> next_day g
-  | Status | Help | Quit -> (g, [])
-  | Pause | Resume | History | Glossary ->
-      failwith "TODO (Tasks 6-8, Junghoon): Game.apply for the new commands"
+  | _, Next -> next_day g
+  | _, (Status | Help | Quit | Pause | Resume | History | Glossary) -> (g, [])
 
 let final_cash g =
   Settlement.liquidate g.portfolio ~sale_price:(fun c -> (quote g c).bid)
 
-let pause ~now g = failwith "TODO (Task 6, Junghoon): Game.pause"
-let resume ~now g = failwith "TODO (Task 6, Junghoon): Game.resume"
+let pause ~now g =
+  match g.phase with
+  | Paused -> (g, [ "The game is already paused." ])
+  | Playing ->
+      ( { g with phase = Paused; clock = Clock.pause g.clock ~now },
+        [ "Paused. Type \"resume\" to continue." ] )
+
+let resume ~now g =
+  match g.phase with
+  | Playing -> (g, [ "The game is not paused." ])
+  | Paused ->
+      ( { g with phase = Playing; clock = Clock.resume g.clock ~now },
+        [ "Resumed." ] )
 
 let record_history ~now g =
-  failwith "TODO (Task 7, Junghoon): Game.record_history"
+  let elapsed =
+    int_of_float
+      (Clock.duration_seconds g.duration -. Clock.remaining g.clock ~now)
+  in
+  let snapshot = { History.day = g.day; elapsed; quotes = quotes g } in
+  { g with history = History.record snapshot g.history }
 
-let introduce term g = failwith "TODO (Task 8, Junghoon): Game.introduce"
-let settle g = failwith "TODO (Task 9, Junghoon): Game.settle"
+let introduce term g =
+  let explanation, seen_terms = Glossary.introduce term g.seen_terms in
+  ({ g with seen_terms }, explanation)
+
+let settle g =
+  (* A copy of the rng, so settling does not change the live game. *)
+  let _, g = draw_and_move { g with rng = Random.State.copy g.rng } in
+  final_cash g

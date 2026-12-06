@@ -1,9 +1,5 @@
 (* Tests for Game. *)
 
-(* TODO (Tasks 6-9, Junghoon): test [pause], [resume], [record_history],
-   [introduce], [settle], and that buy, sell, and next are rejected while
-   paused. *)
-
 open OUnit2
 open Commodity_trader
 open Types
@@ -45,15 +41,24 @@ let tests =
          (* TODO (Task 3, Shreya): once the deck is shuffled, the first headline
             is no longer [List.hd Headline.all]; check against [g.headline] and
             its effects instead. *)
-         (* TODO (Task 9, Junghoon): once [next] charges [Game.daily_fee], this
-            test also gets the fee message, and cash drops by the fee. *)
-         ( "next shows a headline and moves the market and bots" >:: fun _ ->
+         ( "next shows a headline, charges the fee, and moves the market"
+         >:: fun _ ->
            let g, msgs = Game.apply Next (new_game ()) in
            let h = List.hd Headline.all in
            assert_equal 1 g.day;
            assert_equal 1 g.headlines_reached;
            assert_equal (Some h) g.headline;
-           assert_equal [ "Day 1: " ^ h.text ] msgs;
+           assert_equal
+             [
+               "Day 1: " ^ h.text;
+               "Paid the daily living fee of "
+               ^ string_of_price Game.daily_fee
+               ^ ".";
+             ]
+             msgs;
+           assert_equal
+             (Game.starting_cash - Game.daily_fee)
+             (Portfolio.cash g.portfolio);
            (* The first headline raises lumber 25%, from $500.00 to $625.00. *)
            assert_equal 62_500 (Market.true_value g.market Lumber);
            assert_equal 62_500 (Bot.true_value (List.assoc Lumber g.bots)) );
@@ -64,7 +69,64 @@ let tests =
                let g', msgs = Game.apply cmd g in
                assert_bool "game changed" (g' == g);
                assert_equal [] msgs)
-             [ Command.Status; Help; Quit ] );
+             [ Command.Status; Help; Quit; Pause; Resume; History; Glossary ] );
+         ( "pause and resume toggle the phase and freeze the clock" >:: fun _ ->
+           let g, msgs = Game.pause ~now:10. (new_game ()) in
+           assert_equal Game.Paused g.phase;
+           assert_equal 1 (List.length msgs);
+           let g', msgs = Game.pause ~now:20. g in
+           assert_bool "pausing twice changed the game" (g' == g);
+           assert_equal 1 (List.length msgs);
+           (* Paused at 10s with 110s left; 20s spent paused is not charged. *)
+           let g, _ = Game.resume ~now:30. g in
+           assert_equal Game.Playing g.phase;
+           assert_equal 110. (Clock.remaining g.clock ~now:30.);
+           let g', msgs = Game.resume ~now:40. g in
+           assert_bool "resuming twice changed the game" (g' == g);
+           assert_equal 1 (List.length msgs) );
+         ( "buy, sell, and next are rejected while paused" >:: fun _ ->
+           let g = { (new_game ()) with phase = Paused } in
+           List.iter
+             (fun cmd ->
+               let g', msgs = Game.apply cmd g in
+               assert_bool "game changed" (g' == g);
+               assert_equal 1 (List.length msgs))
+             [ Command.Buy (Wheat, 1); Sell (Wheat, 1); Next ] );
+         ( "record_history keeps quotes labeled with the day and seconds played"
+         >:: fun _ ->
+           let g = Game.record_history ~now:3. (new_game ()) in
+           let g, _ = Game.apply Next g in
+           let g = Game.record_history ~now:7.5 g in
+           match History.to_list g.history with
+           | [ newest; oldest ] ->
+               assert_equal (1, 7) (newest.day, newest.elapsed);
+               assert_equal (0, 3) (oldest.day, oldest.elapsed);
+               assert_equal (Game.quotes g) newest.quotes
+           | _ -> assert_failure "expected two snapshots, newest first" );
+         ( "seconds played do not count time spent paused" >:: fun _ ->
+           let g, _ = Game.pause ~now:10. (new_game ()) in
+           let g = Game.record_history ~now:25. g in
+           let g, _ = Game.resume ~now:30. g in
+           let g = Game.record_history ~now:35. g in
+           assert_equal [ 15; 10 ]
+             (List.map
+                (fun (s : History.snapshot) -> s.elapsed)
+                (History.to_list g.history)) );
+         ( "introduce explains a term only the first time" >:: fun _ ->
+           let g, first = Game.introduce Bid (new_game ()) in
+           let g, again = Game.introduce Bid g in
+           let _, other = Game.introduce Ask g in
+           assert_bool "first time is explained" (first <> None);
+           assert_equal None again;
+           assert_bool "a new term is explained" (other <> None) );
+         ( "settle sells at the next day's bids, with no fee" >:: fun _ ->
+           (* Same seed and same calls, so settling matches playing one more
+              day, minus that day's fee. *)
+           let buy_wheat () = fst (Game.apply (Buy (Wheat, 2)) (new_game ())) in
+           let g = buy_wheat () in
+           let next, _ = Game.apply Next (buy_wheat ()) in
+           assert_equal (Game.final_cash next + Game.daily_fee) (Game.settle g)
+         );
          ( "tick_bots ticks each commodity's own bot once" >:: fun _ ->
            (* Bot behavior is tested in test_bot.ml; this only checks that every
               bot is ticked with the game's rng and stays with its commodity. *)
