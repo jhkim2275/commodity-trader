@@ -28,8 +28,6 @@ let trade make c n =
   | _, None -> Error ("Quantity must be a positive whole number: " ^ n)
   | Some com, Some q -> Ok (make com q)
 
-(* TODO (Tasks 6-8, Connie): parse "pause", "resume", "history", and "glossary"
-   into the new commands. *)
 let parse s =
   let words =
     String.lowercase_ascii s
@@ -47,4 +45,8 @@ let parse s =
   | [ "status" ] -> Ok Status
   | [ "help" ] -> Ok Help
   | [ "quit" ] -> Ok Quit
+  | [ "pause" ] -> Ok Pause
+  | [ "resume" ] -> Ok Resume
+  | [ "history" ] -> Ok History
+  | [ "glossary" ] -> Ok Glossary
   | _ -> Error ("Unknown command: " ^ String.trim s ^ ". Type help.")
