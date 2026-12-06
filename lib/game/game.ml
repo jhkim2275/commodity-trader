@@ -65,15 +65,17 @@ let after_trade g c qty price verb = function
   | Ok portfolio -> ({ g with portfolio }, [ trade_message verb c qty price ])
   | Error e -> (g, [ Portfolio.error_to_string e ])
 
-(* TODO (Task 3, Shreya): when the deck is empty, refill it with
-   [Headline.shuffle g.rng (Headline.new_deck ())] before drawing, so later
-   passes through the headlines are shuffled too. *)
-
-(** [draw_and_move g] draws the next headline, moves the hidden market, and
-    re-centers every bot on its commodity's new true value. It does not change
-    the day, the score, or cash; [next_day] and [settle] both build on it. *)
+(** [draw_and_move g] draws the next headline, refilling an empty deck with a
+    fresh shuffle first, moves the hidden market, and re-centers every bot on
+    its commodity's new true value. It does not change the day, the score, or
+    cash; [next_day] and [settle] both build on it. *)
 let draw_and_move g =
-  let headline, deck = Headline.draw g.deck in
+  let deck =
+    if Headline.remaining g.deck = 0 then
+      Headline.shuffle g.rng (Headline.new_deck ())
+    else g.deck
+  in
+  let headline, deck = Headline.draw deck in
   let market = Market.apply_headline g.rng headline g.market in
   let bots =
     List.map

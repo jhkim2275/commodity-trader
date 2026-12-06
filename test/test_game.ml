@@ -43,9 +43,6 @@ let tests =
            let g', msgs = Game.apply (Buy (Gold, 1000)) g in
            assert_equal 1 (List.length msgs);
            assert_bool "game changed" (g' == g) );
-         (* TODO (Task 3, Shreya): once the deck is shuffled, the first headline
-            is no longer [List.hd Headline.all]; check against [g.headline] and
-            its effects instead. *)
          ( "next shows a headline, charges the fee, and moves the market"
          >:: fun _ ->
            let g, msgs = Game.apply Next (new_game ()) in
