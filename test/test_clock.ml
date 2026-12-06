@@ -1,8 +1,5 @@
 (* Tests for Clock. *)
 
-(* TODO (Task 6, Connie): test [pause], [resume], and [is_paused]: no time is
-   charged while paused, including across repeated pauses. *)
-
 open OUnit2
 open Commodity_trader
 open Types
@@ -27,4 +24,26 @@ let tests =
              (List.map
                 (fun now -> Clock.expired clock ~now)
                 [ 100.; 219.9; 220.; 500. ]) );
+         ( "no time is charged while paused, across repeated pauses"
+         >:: fun _ ->
+           (* Paused at 130 with 90s left, so the time spent paused (130 to 200)
+              is not charged. Resumed at 200, the deadline moves to 290. *)
+           let c = Clock.pause clock ~now:130. in
+           assert_bool "paused" (Clock.is_paused c);
+           assert_equal [ 90.; 90. ]
+             (List.map (fun now -> Clock.remaining c ~now) [ 130.; 1000. ]);
+           assert_bool "expired while paused" (not (Clock.expired c ~now:1000.));
+           let c = Clock.resume c ~now:200. in
+           assert_bool "running" (not (Clock.is_paused c));
+           assert_equal 80. (Clock.remaining c ~now:210.);
+           (* A second pause from 210 to 300 moves the deadline to 380. *)
+           let c = Clock.resume (Clock.pause c ~now:210.) ~now:300. in
+           assert_equal
+             [ false; true ]
+             (List.map (fun now -> Clock.expired c ~now) [ 379.9; 380. ]) );
+         ( "pausing a paused clock or resuming a running one does nothing"
+         >:: fun _ ->
+           let c = Clock.pause clock ~now:130. in
+           assert_equal c (Clock.pause c ~now:150.);
+           assert_equal clock (Clock.resume clock ~now:150.) );
        ]
