@@ -23,8 +23,6 @@ type t = {
 let starting_cash = 1_000_000
 let daily_fee = 20_000
 
-(* TODO (Task 3, Shreya): start the deck with [Headline.shuffle rng], so each
-   game has a different headline order. *)
 let create ~seed ~duration ~now =
   let rng = Random.State.make [| seed |] in
   let market = Market.init () in
@@ -33,12 +31,13 @@ let create ~seed ~duration ~now =
       (fun c -> (c, Bot.create rng ~true_value:(Market.true_value market c)))
       Commodity.all
   in
+  let deck = Headline.shuffle rng (Headline.new_deck ()) in
   {
     duration;
     day = 0;
     headlines_reached = 0;
     headline = None;
-    deck = Headline.new_deck ();
+    deck;
     market;
     bots;
     portfolio = Portfolio.create ~cash:starting_cash;

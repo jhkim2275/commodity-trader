@@ -1,12 +1,11 @@
+(* Tests for Settlement. *)
+
 open OUnit2
 open Commodity_trader
 open Types
 
 (** [ok r] is the portfolio in [r] for a trade the test expects to succeed, and
     fails the test with the error message if [r] is [Error]. *)
-
-(* TODO (Task 9, Shreya): test [bankrupt] at, above, and below $0, and the
-   [Bankrupt] message. *)
 let ok = function
   | Ok p -> p
   | Error e -> assert_failure (Portfolio.error_to_string e)
@@ -15,6 +14,9 @@ let ok = function
     [expected] cents. *)
 let assert_cents expected actual =
   assert_equal expected actual ~printer:string_of_int
+
+(** [no_value] prices every commodity at 0, so only cash counts. *)
+let no_value _ = 0
 
 let tests =
   "Settlement"
@@ -49,8 +51,37 @@ let tests =
            assert_cents
              (Portfolio.net_worth p price_of)
              (Settlement.liquidate p ~sale_price:price_of) );
+         ( "bankrupt at exactly $0" >:: fun _ ->
+           assert_bool "not bankrupt"
+             (Settlement.bankrupt (Portfolio.create ~cash:0)
+                ~sale_price:no_value) );
+         ( "not bankrupt above $0" >:: fun _ ->
+           assert_bool "bankrupt"
+             (not
+                (Settlement.bankrupt (Portfolio.create ~cash:1)
+                   ~sale_price:no_value)) );
+         ( "bankrupt below $0 after the fee" >:: fun _ ->
+           let p = Portfolio.pay (Portfolio.create ~cash:100) 200 in
+           assert_bool "not bankrupt"
+             (Settlement.bankrupt p ~sale_price:no_value) );
+         ( "holdings can keep you out of bankruptcy" >:: fun _ ->
+           let p =
+             ok
+               (Portfolio.buy
+                  (Portfolio.create ~cash:1_000)
+                  Wheat ~qty:1 ~ask:1_000)
+           in
+           let p = Portfolio.pay p 500 in
+           assert_bool "bankrupt"
+             (not (Settlement.bankrupt p ~sale_price:(fun _ -> 600))) );
+         ( "bankrupt message" >:: fun _ ->
+           assert_equal "You went bankrupt."
+             (Settlement.reason_to_string Settlement.Bankrupt)
+             ~printer:Fun.id );
          ( "reasons have different messages" >:: fun _ ->
-           assert_bool "same message"
-             (Settlement.reason_to_string Settlement.Time_up
-             <> Settlement.reason_to_string Settlement.Player_quit) );
+           let msgs =
+             List.map Settlement.reason_to_string
+               Settlement.[ Time_up; Player_quit; Bankrupt ]
+           in
+           assert_equal 3 (List.length (List.sort_uniq compare msgs)) );
        ]

@@ -32,6 +32,9 @@ let check_quotes (g : Game.t) =
         && float_of_int ask <= tv *. (1. +. Bot.max_deviation)))
     (Game.quotes g)
 
+(** [texts l] is the text of every headline in [l], sorted. *)
+let texts l = List.sort compare (List.map (fun (h : Headline.t) -> h.text) l)
+
 let tests =
   "Integration"
   >::: [
@@ -49,24 +52,31 @@ let tests =
            assert_equal
              (Portfolio.net_worth g.portfolio (fun c -> (Game.quote g c).bid))
              (Game.final_cash g) );
-         (* TODO (Task 3, Shreya): once refills are shuffled, the headline after
-            a refill is no longer [List.hd Headline.all]; update the last
-            check. *)
          ( "quotes follow the market through every headline and a deck refill"
          >:: fun _ ->
-           let days = List.length Headline.all + 1 in
-           let g =
+           let n = List.length Headline.all in
+           let g, shown =
              List.fold_left
-               (fun g _ ->
+               (fun (g, shown) _ ->
                  let g = play g [ "next" ] in
                  check_quotes g;
                  let g = Game.tick_bots (Game.tick_bots g) in
                  check_quotes g;
-                 g)
-               (new_game ()) (List.init days Fun.id)
+                 let h =
+                   match g.headline with
+                   | Some h -> h
+                   | None -> assert_failure "no headline after next"
+                 in
+                 (g, h :: shown))
+               (new_game (), [])
+               (List.init (n + 1) Fun.id)
            in
-           assert_equal days g.headlines_reached;
-           assert_equal (Some (List.hd Headline.all)) g.headline );
+           let shown = List.rev shown in
+           assert_equal (n + 1) g.headlines_reached;
+           assert_equal (texts Headline.all)
+             (texts (List.filteri (fun i _ -> i < n) shown));
+           assert_bool "headline after the refill is not one of ours"
+             (List.mem (List.nth shown n) Headline.all) );
          ( "a new game's clock runs for the chosen length" >:: fun _ ->
            List.iter
              (fun d ->

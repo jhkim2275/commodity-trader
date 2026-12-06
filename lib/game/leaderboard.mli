@@ -21,12 +21,14 @@ val load : string -> entry list
     lines are skipped instead of raising. *)
 
 val save : string -> entry list -> unit
-(** [save file entries] overwrites [file] with [entries]. *)
+(** [save file entries] overwrites [file] with [entries]. Raises [Sys_error] if
+    [file] can't be written. *)
 
 val add_and_save : string -> entry -> entry list
 (** [add_and_save file e] loads [file], adds [e], saves the result back to
-    [file], and returns every entry. [bin/main.ml] calls this once at the end of
-    each run. *)
+    [file], and returns every entry. If [file] can't be written, [e] is not
+    saved but is still returned with the others, so this never raises.
+    [bin/main.ml] calls this once at the end of each run. *)
 
 val top : Types.duration -> entry list -> entry list
 (** [top d entries] is the entries for duration [d], best first. *)
