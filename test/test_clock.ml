@@ -29,12 +29,12 @@ let tests =
            (* Paused at 130 with 90s left, so the time spent paused (130 to 200)
               is not charged. Resumed at 200, the deadline moves to 290. *)
            let c = Clock.pause clock ~now:130. in
-           assert_bool "paused" (Clock.is_paused c);
+           assert_bool "not paused" (Clock.is_paused c);
            assert_equal [ 90.; 90. ]
              (List.map (fun now -> Clock.remaining c ~now) [ 130.; 1000. ]);
            assert_bool "expired while paused" (not (Clock.expired c ~now:1000.));
            let c = Clock.resume c ~now:200. in
-           assert_bool "running" (not (Clock.is_paused c));
+           assert_bool "still paused" (not (Clock.is_paused c));
            assert_equal 80. (Clock.remaining c ~now:210.);
            (* A second pause from 210 to 300 moves the deadline to 380. *)
            let c = Clock.resume (Clock.pause c ~now:210.) ~now:300. in
