@@ -17,7 +17,12 @@ val tick_interval : float
 val now : unit -> float
 (** The current wall-clock time in seconds. *)
 
+val tips : Game.t ref -> Glossary.term list -> string list
+(** [tips game terms] marks each of [terms] as explained in [!game] and returns
+    the lines to print: the tip for each term explained for the first time, or
+    [[]] if every term was already explained. *)
+
 val run : Game.t ref -> Settlement.reason Lwt.t
-(** [run game] plays until the player quits, input ends, or time runs out, and
-    resolves to the reason the run ended. Bot quotes keep moving while the
-    player is typing. *)
+(** [run game] plays until the player quits, input ends, time runs out, or the
+    player goes bankrupt, and resolves to the reason the run ended. Bot quotes
+    keep moving while the player is typing. *)

@@ -81,7 +81,10 @@ val introduce : Glossary.term -> t -> t * string option
 val settle : t -> Types.price
 (** [settle g] is the final cash when the run ends: one more headline is drawn
     to make the next day's prices, and every holding is sold at those bids. That
-    extra day does not count toward [headlines_reached]. *)
+    extra day does not count toward [headlines_reached]. [settle] does not
+    change [g], including [g.rng] (draw from [Random.State.copy g.rng]), so
+    calling it more than once gives the same answer: the game-over screen and
+    the leaderboard both use it. *)
 
 val final_cash : t -> Types.price
 (** [final_cash g] is the player's cash after selling every holding at its
