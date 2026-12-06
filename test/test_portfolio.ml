@@ -1,8 +1,5 @@
 (* Tests for Portfolio. *)
 
-(* TODO (Task 9, Shreya): test [pay]: it lowers cash by the amount, and can make
-   cash negative. *)
-
 open OUnit2
 open Commodity_trader
 open Types
@@ -124,6 +121,20 @@ let sell_tests =
         (Portfolio.sell p5 Wheat ~qty:(-1) ~bid:600) );
   ]
 
+let pay_tests =
+  [
+    ("pay lowers cash" >:: fun _ -> assert_cash 9_800 (Portfolio.pay p0 200));
+    ( "pay can make cash negative" >:: fun _ ->
+      assert_cash (-5_000) (Portfolio.pay p0 15_000) );
+    ( "pay keeps holdings" >:: fun _ ->
+      assert_equal 5
+        (Portfolio.holding (Portfolio.pay p5 200) Wheat)
+        ~printer:string_of_int );
+    ( "a player in debt cannot buy" >:: fun _ ->
+      assert_error Portfolio.Insufficient_cash
+        (Portfolio.buy (Portfolio.pay p0 15_000) Wheat ~qty:1 ~ask:1) );
+  ]
+
 let other_tests =
   [
     ( "net worth of cash only" >:: fun _ ->
@@ -149,4 +160,6 @@ let other_tests =
       assert_equal 3 (List.length (List.sort_uniq compare msgs)) );
   ]
 
-let tests = "Portfolio" >::: create_tests @ buy_tests @ sell_tests @ other_tests
+let tests =
+  "Portfolio"
+  >::: create_tests @ buy_tests @ sell_tests @ pay_tests @ other_tests

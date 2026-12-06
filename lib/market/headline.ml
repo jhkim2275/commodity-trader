@@ -84,4 +84,13 @@ let rec draw = function
   | [] -> draw (new_deck ())
 
 let remaining d = List.length d
-let shuffle rng d = failwith "TODO (Task 3, Shreya): Headline.shuffle"
+
+let shuffle rng d =
+  let a = Array.of_list d in
+  for i = Array.length a - 1 downto 1 do
+    let j = Random.State.int rng (i + 1) in
+    let tmp = a.(i) in
+    a.(i) <- a.(j);
+    a.(j) <- tmp
+  done;
+  Array.to_list a

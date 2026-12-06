@@ -17,6 +17,11 @@ let tests =
            assert_equal None g.headline;
            assert_equal Commodity.all (List.map fst (Game.quotes g));
            assert_equal Game.starting_cash (Game.final_cash g) );
+         ( "a new game starts with a full deck" >:: fun _ ->
+           assert_equal
+             (List.length Headline.all)
+             (Headline.remaining (new_game ()).deck)
+             ~printer:string_of_int );
          ( "buying and selling move cash at the ask and bid" >:: fun _ ->
            let g = new_game () in
            let { ask; _ } = Game.quote g Wheat in
@@ -44,10 +49,14 @@ let tests =
          ( "next shows a headline, charges the fee, and moves the market"
          >:: fun _ ->
            let g, msgs = Game.apply Next (new_game ()) in
-           let h = List.hd Headline.all in
+           let h =
+             match g.headline with
+             | Some h -> h
+             | None -> assert_failure "no headline after next"
+           in
            assert_equal 1 g.day;
            assert_equal 1 g.headlines_reached;
-           assert_equal (Some h) g.headline;
+           assert_bool "headline is not one of ours" (List.mem h Headline.all);
            assert_equal
              [
                "Day 1: " ^ h.text;
@@ -59,9 +68,26 @@ let tests =
            assert_equal
              (Game.starting_cash - Game.daily_fee)
              (Portfolio.cash g.portfolio);
-           (* The first headline raises lumber 25%, from $500.00 to $625.00. *)
-           assert_equal 62_500 (Market.true_value g.market Lumber);
-           assert_equal 62_500 (Bot.true_value (List.assoc Lumber g.bots)) );
+           List.iter
+             (fun ({ commodity = c; pct_change } : Headline.impact) ->
+               let before = Commodity.starting_value c in
+               let after = Market.true_value g.market c in
+               if pct_change > 0. then
+                 assert_bool
+                   (Commodity.to_string c ^ " did not go up")
+                   (after > before)
+               else if pct_change < 0. then
+                 assert_bool
+                   (Commodity.to_string c ^ " did not go down")
+                   (after < before))
+             h.effects;
+           List.iter
+             (fun c ->
+               assert_equal
+                 (Market.true_value g.market c)
+                 (Bot.true_value (List.assoc c g.bots))
+                 ~printer:string_of_int)
+             Commodity.all );
          ( "display-only commands do not change the game" >:: fun _ ->
            let g = new_game () in
            List.iter
