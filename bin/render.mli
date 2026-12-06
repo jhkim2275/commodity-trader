@@ -36,5 +36,5 @@ val glossary : unit -> string
 *)
 
 val leaderboard : Types.duration -> Leaderboard.entry list -> string
-(** The best saved runs for one game length, ranked by headlines reached and
-    then final cash (Task 11). *)
+(** The best saved runs (at most 10) for one game length, ranked by headlines
+    reached and then final cash (Task 11). *)
