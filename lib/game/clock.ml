@@ -1,5 +1,5 @@
-(* A running clock stores the time the run ends, in the same seconds as
-   [~now]. A paused clock stores the seconds that were left when it paused. *)
+(* A running clock stores the time the run ends, in the same seconds as [~now].
+   A paused clock stores the seconds that were left when it paused. *)
 type t =
   | Running of float
   | Paused of float

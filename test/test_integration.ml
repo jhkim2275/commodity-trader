@@ -100,7 +100,9 @@ let tests =
            let tick_and_record g now =
              Game.record_history ~now (Game.tick_bots g)
            in
-           let g = List.fold_left tick_and_record (new_game ()) [ 1.; 2.; 3.; 4.; 5. ] in
+           let g =
+             List.fold_left tick_and_record (new_game ()) [ 1.; 2.; 3.; 4.; 5. ]
+           in
            let g, _ = Game.pause ~now:5.5 g in
            let g, _ = Game.resume ~now:50. g in
            let g =
