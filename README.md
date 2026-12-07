@@ -63,7 +63,7 @@ bisect-ppx-report html
 
 ## How the game plays
 
-1. Choose a 2, 5, or 10 minute game.
+1. Type your name for the leaderboard, then choose a 2, 5, or 10 minute game.
 2. Each "day" shows a news headline. Bots quote a bid and an ask for every
    commodity, and the quotes move every second.
 3. Type `buy <commodity> <qty>` or `sell <commodity> <qty>`, `status` to see
@@ -75,8 +75,8 @@ bisect-ppx-report html
 5. The run ends when time runs out, when you `quit`, or when you go bankrupt
    (net worth at $0 or below). Everything you hold is sold at the next day's
    bids. Your score is headlines reached, then final cash.
-6. The leaderboard for that game length is saved to `scores.txt`. Then you
-   can play again.
+6. Your score is saved to `scores.txt` under your name, and the leaderboard
+   for that game length shows who got each score. Then you can play again.
 
 ## Planned features
 

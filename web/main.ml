@@ -79,6 +79,12 @@ let set_enabled (b : Dom_html.element Js.t) enabled =
   if enabled then b##removeAttribute (Js.string "disabled")
   else b##setAttribute (Js.string "disabled") (Js.string "")
 
+(** [set_shown b shown] shows the button [b] when [shown] is [true], and hides
+    it when it is [false]. A hidden button keeps its space, so the table doesn't
+    shift, and it can't be clicked or reached with Tab. *)
+let set_shown (b : Dom_html.element Js.t) shown =
+  b##.style##.visibility := Js.string (if shown then "visible" else "hidden")
+
 (** [table ?id header rows] is a table with one heading cell for each string in
     [header], then one row for each list in [rows], with one element per cell.
 *)
@@ -231,6 +237,7 @@ type view = {
 
 type run = {
   id : int;
+  name : string;
   view : view;
   mutable game : Game.t;
   mutable messages : string list;
@@ -264,10 +271,38 @@ let movement before after =
   | Some b when after < b -> "down"
   | _ -> ""
 
+(** [trade_command c verb qty] is the command to buy or sell, for [verb] ["buy"]
+    or ["sell"], the quantity [qty] typed in [c]'s row, checked with
+    [Command.parse] exactly as in the terminal version. It is [Error msg] for an
+    empty quantity, one with spaces in it, or anything [Command.parse] rejects.
+*)
+let trade_command c verb qty =
+  let qty = String.trim qty in
+  if qty = "" then Error "Type a quantity first."
+  else if String.exists (fun ch -> ch = ' ' || ch = '\t') qty then
+    (* [Command.parse] would read the extra word as a usage error, which only
+       makes sense in the terminal. *)
+    Error ("Quantity must be a positive whole number: " ^ qty)
+  else Command.parse (String.concat " " [ verb; Commodity.to_string c; qty ])
+
+(** [can_trade g c verb qty] is whether pressing [c]'s [verb] button with [qty]
+    typed would make the trade right now: [g] is not paused, [qty] is a valid
+    quantity, and [Portfolio.buy] or [Portfolio.sell] accepts it at the current
+    ask or bid, so the player has the cash or the units. *)
+let can_trade (g : Game.t) c verb qty =
+  g.phase = Game.Playing
+  &&
+  let ({ bid; ask } : Types.quote) = Game.quote g c in
+  match trade_command c verb qty with
+  | Ok (Buy (_, qty)) -> Result.is_ok (Portfolio.buy g.portfolio c ~qty ~ask)
+  | Ok (Sell (_, qty)) -> Result.is_ok (Portfolio.sell g.portfolio c ~qty ~bid)
+  | Ok _ | Error _ -> false
+
 (** [refresh r] redraws everything on the page that shows [r]'s game: the
-    headline, day, score, clock, cash, net worth, quotes, and holdings. It also
-    greys out the buttons that can't be used right now: trading and moving on
-    while paused, and pausing or resuming twice. *)
+    headline, day, score, clock, cash, net worth, quotes, and holdings. It hides
+    each Buy and Sell button whose trade can't be made right now (see
+    [can_trade]), and greys out moving on while paused and pausing or resuming
+    twice. *)
 let refresh r =
   let g = r.game and v = r.view in
   let playing = g.phase = Game.Playing in
@@ -291,8 +326,9 @@ let refresh r =
       set_class row.bid ("num " ^ moved);
       set_class row.ask ("num " ^ moved);
       set_text row.owned (string_of_int (Portfolio.holding g.portfolio c));
-      set_enabled row.buy playing;
-      set_enabled row.sell playing)
+      let qty = Js.to_string row.qty##.value in
+      set_shown row.buy (can_trade g c "buy" qty);
+      set_shown row.sell (can_trade g c "sell" qty))
     v.rows;
   set_enabled v.next playing;
   set_enabled v.pause playing;
@@ -353,23 +389,12 @@ let apply r (cmd : Command.t) =
   refresh r
 
 (** [trade r c verb] buys or sells, for [verb] ["buy"] or ["sell"], the quantity
-    typed in [c]'s row, using [Command.parse] so the quantity is checked exactly
-    as in the terminal version. An empty quantity, or one with spaces in it, is
-    rejected with a message instead. *)
+    typed in [c]'s row (see [trade_command]), or shows why it can't. *)
 let trade r c verb =
   let row = List.assoc c r.view.rows in
-  let qty = String.trim (Js.to_string row.qty##.value) in
-  if qty = "" then say r [ "Type a quantity first." ]
-  else if String.exists (fun ch -> ch = ' ' || ch = '\t') qty then
-    (* [Command.parse] would read the extra word as a usage error, which only
-       makes sense in the terminal. *)
-    say r [ "Quantity must be a positive whole number: " ^ qty ]
-  else
-    match
-      Command.parse (String.concat " " [ verb; Commodity.to_string c; qty ])
-    with
-    | Ok cmd -> apply r cmd
-    | Error msg -> say r [ msg ]
+  match trade_command c verb (Js.to_string row.qty##.value) with
+  | Ok cmd -> apply r cmd
+  | Error msg -> say r [ msg ]
 
 (** [timed r f] runs [f], [Game.pause] or [Game.resume], on [r]'s game at the
     current time, and shows what happened. [Game.pause]'s message tells the
@@ -402,12 +427,13 @@ let leaderboard d entries =
   let row (e : Leaderboard.entry) =
     [
       text "span" (string_of_int (rank e best));
+      text "span" e.name;
       text "span" (string_of_int e.headlines);
       text ~cls:"num" "span" (price e.final_cash);
     ]
   in
   table ~id:"leaderboard"
-    [ "Rank"; "Headlines"; "Final cash" ]
+    [ "Rank"; "Name"; "Headlines"; "Final cash" ]
     (List.map row best)
 
 (** [rules ()] is the short list of rules shown on the start screen. *)
@@ -430,16 +456,30 @@ let rules () =
        ]);
   ul
 
-(** [show_start ()] shows the start screen, where the player picks a game
-    length. *)
+(** The name the player last typed on the start screen, kept between runs so
+    they don't have to type it again. *)
+let player_name = ref ""
+
+(** [show_start ()] shows the start screen, where the player types their name
+    and picks a game length. *)
 let rec show_start () =
   let root = app () in
   clear root;
+  let name_box =
+    Dom_html.createInput ~_type:(Js.string "text") Dom_html.document
+  in
+  name_box##.id := Js.string "player-name";
+  name_box##.value := Js.string !player_name;
+  name_box##.maxLength := Leaderboard.max_name_length;
+  name_box##setAttribute (Js.string "placeholder")
+    (Js.string Leaderboard.anonymous);
+  name_box##setAttribute (Js.string "aria-label") (Js.string "Your name");
   let lengths = element ~cls:"controls" "div" in
   append lengths
     (List.map
        (fun (d, id) ->
          button ~id ~cls:"primary" (Types.string_of_duration d) (fun () ->
+             player_name := Js.to_string name_box##.value;
              start d))
        [
          (Types.Two_min, "start-2");
@@ -452,6 +492,9 @@ let rec show_start () =
       text "p"
         "Trade wheat, oil, gold, lumber, and cattle as the news breaks. Reach \
          as many headlines as you can before the clock runs out.";
+      text "h2" "Your name";
+      text ~cls:"note" "p" "It's shown on the leaderboard next to your scores.";
+      (name_box :> Dom_html.element Js.t);
       text "h2" "Choose a game length";
       lengths;
       text "h2" "How to play";
@@ -467,6 +510,7 @@ and start d =
   let r =
     {
       id = !run_count;
+      name = Leaderboard.clean_name !player_name;
       view = build_view ();
       game;
       messages = [];
@@ -523,6 +567,12 @@ and build_view () =
     qty##setAttribute (Js.string "inputmode") (Js.string "numeric");
     qty##setAttribute (Js.string "aria-label")
       (Js.string ("Quantity of " ^ name));
+    (* Typing a quantity changes which trades can be made, so the Buy and Sell
+       buttons are shown or hidden again right away. *)
+    qty##.oninput :=
+      Dom_html.handler (fun _ ->
+          when_playing refresh ();
+          Js._true);
     (* Every row's buttons say just Buy and Sell, so the label names the
        commodity for screen readers. *)
     let trade_button verb label =
@@ -635,7 +685,8 @@ and finish r reason =
   let entries =
     Leaderboard.add_and_save Leaderboard.default_file
       {
-        Leaderboard.duration = g.duration;
+        Leaderboard.name = r.name;
+        duration = g.duration;
         headlines = g.headlines_reached;
         final_cash;
       }

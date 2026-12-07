@@ -206,6 +206,7 @@ let leaderboard d entries =
           (fun (e : Leaderboard.entry) ->
             [
               string_of_int (rank e best);
+              e.name;
               string_of_int e.headlines;
               Types.string_of_price e.final_cash;
             ])
@@ -213,4 +214,5 @@ let leaderboard d entries =
       in
       String.concat "\n"
         (title
-        :: table ~indent:"  " ([ "Rank"; "Headlines"; "Final cash" ] :: rows))
+        :: table ~indent:"  "
+             ([ "Rank"; "Name"; "Headlines"; "Final cash" ] :: rows))
