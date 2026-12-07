@@ -31,11 +31,13 @@ dune test
 
 ## Play in a browser
 
-`dune build` also builds a web version of the same game in `web/`. It runs the
-same rules from `lib/`, compiled to JavaScript with js_of_ocaml. After
-`dune build`, open this file in a browser (from the `commodity-trader` folder):
+`web/` holds a web version of the same game. It runs the same rules from
+`lib/`, compiled to JavaScript with js_of_ocaml. Plain `dune build` skips it,
+so the terminal version builds even where js_of_ocaml can't. Build it and open
+it from the `commodity-trader` folder:
 
 ```bash
+dune build @web/all
 open _build/default/web/index.html
 ```
 

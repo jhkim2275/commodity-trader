@@ -43,7 +43,9 @@ A browser page that plays the same game as the terminal version:
   browser, js_of_ocaml keeps files in memory only, so the page copies
   `scores.txt` to and from the browser's `localStorage` around each save. It
   reads storage again just before saving, so runs finished in another tab are
-  kept. If the browser blocks storage, scores last until the page is closed.
+  kept, unless the last save to storage failed (for example, storage was
+  full): then the copy in memory is newer, so it is kept instead. If the
+  browser blocks storage, scores last until the page is closed.
 - `index.html` holds the page layout and styles, and loads `main.bc.js`.
 - OCaml ints are 32 bits in a browser instead of 63, so the largest amount
   the page can hold is $21,474,836.47. A run can't get near that: even a
@@ -57,13 +59,15 @@ A browser page that plays the same game as the terminal version:
 From the `commodity-trader` folder:
 
 ```bash
-dune build
+dune build @web/all
 open _build/default/web/index.html
 ```
 
-`dune build` puts `index.html` next to `main.bc.js` in `_build/default/web/`.
-On Linux, use `xdg-open` instead of `open`. It needs `js_of_ocaml`,
-`js_of_ocaml-lwt`, and `js_of_ocaml-ppx` (see the main README).
+Plain `dune build` skips this folder (see the root `dune` file), so the
+terminal version still builds where js_of_ocaml can't. `dune build @web/all`
+puts `index.html` next to `main.bc.js` in `_build/default/web/`. On Linux, use
+`xdg-open` instead of `open`. It needs `js_of_ocaml`, `js_of_ocaml-lwt`, and
+`js_of_ocaml-ppx` (see the main README).
 
 ## Manual check
 

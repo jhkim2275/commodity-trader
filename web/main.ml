@@ -162,13 +162,20 @@ let storage () =
   try Js.Optdef.to_option Dom_html.window##.localStorage
   with Js_error.Exn _ -> None
 
+(** [storage_up_to_date] is whether browser storage holds every score in
+    [Leaderboard.default_file]: true until a save to storage fails. *)
+let storage_up_to_date = ref true
+
 (** [restore_scores ()] copies the scores saved in browser storage into
     [Leaderboard.default_file], replacing it. A page's files are kept only in
     memory, so the leaderboard would otherwise forget every run on reload. It
-    does nothing if browser storage can't be used or has no scores yet. *)
+    does nothing if browser storage can't be used, has no scores yet, or missed
+    the last save, since replacing the file then would lose the runs that were
+    saved only in memory. *)
 let restore_scores () =
   match storage () with
   | None -> ()
+  | Some _ when not !storage_up_to_date -> ()
   | Some s -> (
       try
         Js.Opt.iter
@@ -179,8 +186,9 @@ let restore_scores () =
       with Js_error.Exn _ | Sys_error _ -> ())
 
 (** [keep_scores ()] copies [Leaderboard.default_file] into browser storage, so
-    the scores are still there after the page is closed. It does nothing if
-    browser storage can't be used or is full. *)
+    the scores are still there after the page is closed, and records in
+    [storage_up_to_date] whether that worked. It does nothing else if browser
+    storage can't be used or is full. *)
 let keep_scores () =
   match storage () with
   | None -> ()
@@ -190,8 +198,9 @@ let keep_scores () =
           In_channel.with_open_text Leaderboard.default_file
             In_channel.input_all
         in
-        s##setItem scores_key (Js.string saved)
-      with Js_error.Exn _ | Sys_error _ -> ())
+        s##setItem scores_key (Js.string saved);
+        storage_up_to_date := true
+      with Js_error.Exn _ | Sys_error _ -> storage_up_to_date := false)
 
 type row = {
   bid : Dom_html.element Js.t;
