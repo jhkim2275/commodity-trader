@@ -1,0 +1,18 @@
+; The browser version of the game (Task 12). main.ml is compiled to
+; JavaScript (main.bc.js) with js_of_ocaml and reuses the game rules in lib/.
+; Timers use js_of_ocaml-lwt, since lwt.unix can't run in a browser.
+
+(executable
+ (name main)
+ (modes js)
+ (preprocess
+  (pps js_of_ocaml-ppx))
+ (libraries commodity_trader js_of_ocaml js_of_ocaml-lwt lwt))
+
+; `dune build @web/all` puts index.html next to main.bc.js in
+; _build/default/web/, so the page can be opened straight from there.
+
+(rule
+ (alias all)
+ (deps index.html main.bc.js)
+ (action (progn)))

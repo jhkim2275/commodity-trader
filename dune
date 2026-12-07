@@ -2,3 +2,14 @@
  (dev
   (flags
    (:standard -w +a-4-7-9-27-29-30-32..42-44-45-48-50-60-66..70-74))))
+
+; Plain `dune build` builds the terminal game and its tests, but not web/,
+; which needs js_of_ocaml. Build the web version with `dune build @web/all`.
+
+(rule
+ (alias default)
+ (deps
+  (alias_rec lib/all)
+  (alias_rec bin/all)
+  (alias_rec test/all))
+ (action (progn)))

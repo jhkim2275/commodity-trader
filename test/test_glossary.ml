@@ -16,8 +16,7 @@ let tests =
              ~printer:(String.concat ", ") );
          ( "every term has its own definition" >:: fun _ ->
            let defs = List.map Glossary.definition Glossary.all_terms in
-           assert_bool "empty definition"
-             (List.for_all (fun d -> d <> "") defs);
+           assert_bool "empty definition" (List.for_all (fun d -> d <> "") defs);
            assert_equal 5 (List.length (List.sort_uniq compare defs)) );
          ( "a term is explained the first time" >:: fun _ ->
            let msg, _ = Glossary.introduce Glossary.Bid Glossary.none_seen in

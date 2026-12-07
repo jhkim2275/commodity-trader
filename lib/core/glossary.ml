@@ -35,6 +35,7 @@ let definition = function
        the current bids. If it reaches $0, you are bankrupt."
 
 (* AF: [s] is the set of terms already explained this run.
+
    RI: no term appears in [s] more than once. *)
 type seen = term list
 
