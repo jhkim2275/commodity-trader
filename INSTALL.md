@@ -146,9 +146,9 @@ On Linux, use `xdg-open` instead of `open`. In WSL, use
 `explorer.exe "$(wslpath -w _build/default/web/index.html)"`. You can also
 open `_build/default/web/index.html` from your browser's File menu.
 
-Type a name and press **2 min**. Type 10 in the wheat row's quantity box and
-press **Buy**, press **Next headline**, then press wheat's **Sell** and
-**End run**. You should see the same kinds of results as in the terminal
+Type a name and press **2 min**. Type 10 in the Quantity box, press wheat's
+**Buy**, press **Next headline**, then press wheat's **Sell** and **End
+run**. You should see the same kinds of results as in the terminal
 example. Buy and Sell are greyed out when you can't make that trade, such as
 selling something you don't own. Browser scores are saved in the browser,
 separately from `scores.txt`.
