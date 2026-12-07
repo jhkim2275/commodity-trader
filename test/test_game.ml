@@ -18,8 +18,7 @@ let tests =
            assert_equal Commodity.all (List.map fst (Game.quotes g));
            assert_equal Game.starting_cash (Game.final_cash g) );
          ( "a new game starts with a full deck" >:: fun _ ->
-           assert_equal
-             (List.length Headline.all)
+           assert_equal (List.length Headline.all)
              (Headline.remaining (new_game ()).deck)
              ~printer:string_of_int );
          ( "buying and selling move cash at the ask and bid" >:: fun _ ->

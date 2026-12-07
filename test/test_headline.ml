@@ -43,12 +43,12 @@ let tests =
            assert_equal (List.hd Headline.all) h;
            assert_equal (n - 1) (Headline.remaining rest) );
          ( "shuffle keeps every headline" >:: fun _ ->
-           assert_equal
-             (List.length Headline.all)
+           assert_equal (List.length Headline.all)
              (Headline.remaining (shuffled 1));
            assert_equal (texts (Headline.new_deck ())) (texts (shuffled 1)) );
          ( "the same seed gives the same order" >:: fun _ ->
            assert_equal (cards (shuffled 1)) (cards (shuffled 1)) );
          ( "different seeds give different orders" >:: fun _ ->
-           assert_bool "same order" (cards (shuffled 1) <> cards (shuffled 2)) );
+           assert_bool "same order" (cards (shuffled 1) <> cards (shuffled 2))
+         );
        ]
