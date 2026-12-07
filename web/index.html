@@ -276,7 +276,7 @@
         border-color: #b9e3cb;
         color: var(--up);
       }
-      button.buy:hover {
+      button.buy:hover:not([disabled]) {
         border-color: var(--up);
       }
       button.sell {
@@ -284,7 +284,7 @@
         border-color: #f4c3bc;
         color: var(--down);
       }
-      button.sell:hover {
+      button.sell:hover:not([disabled]) {
         border-color: var(--down);
       }
       #play-again {

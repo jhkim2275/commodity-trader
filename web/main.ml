@@ -103,12 +103,6 @@ let set_enabled (b : Dom_html.element Js.t) enabled =
   if enabled then b##removeAttribute (Js.string "disabled")
   else b##setAttribute (Js.string "disabled") (Js.string "")
 
-(** [set_shown b shown] shows the button [b] when [shown] is [true], and hides
-    it when it is [false]. A hidden button keeps its space, so the table doesn't
-    shift, and it can't be clicked or reached with Tab. *)
-let set_shown (b : Dom_html.element Js.t) shown =
-  b##.style##.visibility := Js.string (if shown then "visible" else "hidden")
-
 (** [table ?id header rows] is a table with one heading cell for each string in
     [header], then one row for each list in [rows], with one element per cell.
 *)
@@ -303,10 +297,9 @@ let can_trade (g : Game.t) c verb qty =
   | Ok _ | Error _ -> false
 
 (** [refresh r] redraws everything on the page that shows [r]'s game: the
-    headline, day, score, clock, cash, net worth, quotes, and holdings. It hides
-    each Buy and Sell button whose trade can't be made right now (see
-    [can_trade]), and greys out moving on while paused and pausing or resuming
-    twice. *)
+    headline, day, score, clock, cash, net worth, quotes, and holdings. It greys
+    out each Buy and Sell button whose trade can't be made right now (see
+    [can_trade]), moving on while paused, and pausing or resuming twice. *)
 let refresh r =
   let g = r.game and v = r.view in
   let playing = g.phase = Game.Playing in
@@ -331,8 +324,8 @@ let refresh r =
       set_class row.ask ("num " ^ moved);
       set_text row.owned (string_of_int (Portfolio.holding g.portfolio c));
       let qty = Js.to_string row.qty##.value in
-      set_shown row.buy (can_trade g c "buy" qty);
-      set_shown row.sell (can_trade g c "sell" qty))
+      set_enabled row.buy (can_trade g c "buy" qty);
+      set_enabled row.sell (can_trade g c "sell" qty))
     v.rows;
   set_enabled v.next playing;
   set_enabled v.pause playing;
@@ -562,7 +555,7 @@ and build_view () =
     qty##setAttribute (Js.string "aria-label")
       (Js.string ("Quantity of " ^ name));
     (* Typing a quantity changes which trades can be made, so the Buy and Sell
-       buttons are shown or hidden again right away. *)
+       buttons are greyed out or let through again right away. *)
     qty##.oninput :=
       Dom_html.handler (fun _ ->
           when_playing refresh ();
