@@ -13,9 +13,9 @@ A browser page that plays the same game as the terminal version:
   cash, and net worth at the bids, plus a row for each commodity with its live
   bid and ask, how many you own, a quantity box, and Buy and Sell buttons.
   Prices refresh every second and turn green or red when they move.
-- A Buy or Sell button only shows when that trade can be made right now: Buy
-  when you can afford the quantity typed at the ask, and Sell when you own that
-  many. Both hide while paused or when the quantity isn't a positive whole
+- Buy and Sell buttons are always shown, but greyed out unless that trade can
+  be made right now: Buy when you can afford the quantity typed at the ask, and
+  Sell when you own that many. Both are greyed out while paused or when the quantity isn't a positive whole
   number, and they update as you type and as prices move.
 - Next headline, Pause, Resume, and End run buttons. While paused, the clock
   and prices stop, and Next headline is greyed out.
@@ -78,15 +78,16 @@ puts `index.html` next to `main.bc.js` in `_build/default/web/`. On Linux, use
 
 1. Open the page, type a name, and choose **2 min**. The clock shows 2:00 and
    counts down, cash is $10000.00, and the prices change every second. Every
-   Buy button shows, and no Sell button does, since you own nothing yet.
+   Buy button can be pressed, and every Sell button is greyed out, since you
+   own nothing yet.
 2. Type 3 next to wheat and press **Buy**. Cash drops by 3 times wheat's ask,
-   "You own" shows 3, and wheat's Sell button appears. Type 4 next to wheat:
-   Sell hides, since you only own 3. Type 1000 next to gold: gold's Buy
-   hides, since that costs far more than your cash.
+   "You own" shows 3, and wheat's Sell button can be pressed. Type 4 next to wheat:
+   Sell is greyed out, since you only own 3. Type 1000 next to gold: gold's
+   Buy is greyed out, since that costs far more than your cash.
 3. Press **Next headline**. The day goes to 1, a headline appears, and cash
    drops by the $200.00 daily fee.
-4. Press **Pause**. PAUSED appears, the clock and prices stop, Buy and Sell
-   hide, and Next headline is greyed out. Press **Resume** and they come back.
+4. Press **Pause**. PAUSED appears, the clock and prices stop, Buy, Sell, and
+   Next headline are greyed out. Press **Resume** and they come back.
 5. Press **End run**. The summary shows "You ended the run.", headlines
    reached 1, final cash, and this run on the leaderboard under your name.
 6. Reload the page and play another 2 min run. The leaderboard still has the
