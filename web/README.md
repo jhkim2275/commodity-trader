@@ -5,31 +5,27 @@ folder.
 
 ## What it does
 
-A browser page that plays the same game as the terminal version:
+A plain browser page that plays the same game as the terminal version:
 
 - Type your name for the leaderboard (blank is saved as Anonymous), then choose
   a 2, 5, or 10 minute game. The name is kept for the next run.
-- One screen shows the day, headlines reached, the clock, today's headline,
-  cash, and net worth at the bids, plus a row for each commodity with its live
-  bid and ask, how many you own, a quantity box, and Buy and Sell buttons.
-  Prices refresh every second and turn green or red when they move.
-- Buy and Sell buttons are always shown, but greyed out unless that trade can
-  be made right now: Buy when you can afford the quantity typed at the ask, and
-  Sell when you own that many. Both are greyed out while paused or when the
-  quantity isn't a positive whole number, and they update as you type and as
-  prices move.
+- A status line shows the time left, day, headlines reached, cash, and net
+  worth at the bids. Below it are today's headline and a table with each
+  commodity's live bid and ask, how many you own, and Buy and Sell buttons.
+  Prices refresh every second.
+- One quantity box sets how many units Buy and Sell trade. A Buy or Sell
+  button is greyed out unless that trade can be made right now: Buy when you
+  can afford the quantity at the ask, and Sell when you own that many. Both
+  are greyed out while paused or when the quantity isn't a positive whole
+  number.
 - Next headline, Pause, Resume, and End run buttons. While paused, the clock
-  and prices stop, and Next headline is greyed out.
-- A message log with each trade, rejected trades (with the same messages as
-  the terminal), the daily fee, and each trading term the first time it comes
-  up.
-- Collapsible panels for every trading term (like `glossary`) and how to play
-  (like `help`).
+  and prices stop.
+- A message list with each trade, rejected trades, the daily fee, and each
+  trading term the first time it comes up.
 - The run ends when time runs out, when you go bankrupt, or when you press End
-  run. The game-over summary shows why it ended, headlines reached, the game
-  length, and final cash, then the leaderboard for that game length, with the
-  name of the player who got each score. Press Play again to choose a length
-  for a new run.
+  run. The game-over screen shows why it ended, headlines reached, and final
+  cash, then the leaderboard for that game length. Press Play again for a new
+  run.
 - Scores are saved in the browser, so they are still there after the page is
   reloaded. They are separate from the terminal version's `scores.txt`.
 
@@ -52,7 +48,7 @@ A browser page that plays the same game as the terminal version:
   kept, unless the last save to storage failed (for example, storage was
   full): then the copy in memory is newer, so it is kept instead. If the
   browser blocks storage, scores last until the page is closed.
-- `index.html` holds the page layout and styles, and loads `main.bc.js`.
+- `index.html` holds a few lines of plain styling and loads `main.bc.js`.
 - OCaml ints are 32 bits in a browser instead of 63, so the largest amount
   the page can hold is $21,474,836.47. A run can't get near that: even a
   player who knew every hidden price ended a 10 minute run below $26,000. The
@@ -79,17 +75,16 @@ puts `index.html` next to `main.bc.js` in `_build/default/web/`. On Linux, use
 
 1. Open the page, type a name, and choose **2 min**. The clock shows 2:00 and
    counts down, cash is $10000.00, and the prices change every second. Every
-   Buy button can be pressed, and every Sell button is greyed out, since you
-   own nothing yet.
-2. Type 3 next to wheat and press **Buy**. Cash drops by 3 times wheat's ask,
-   "You own" shows 3, and wheat's Sell button can be pressed. Type 4 next to
-   wheat: Sell is greyed out, since you only own 3. Type 1000 next to gold:
-   gold's Buy is greyed out, since that costs far more than your cash.
+   Sell button is greyed out, since you own nothing yet.
+2. Type 3 in the quantity box and press wheat's **Buy**. Cash drops by 3 times
+   wheat's ask, "You own" shows 3, and wheat's Sell can be pressed. Type 4:
+   wheat's Sell is greyed out. Type 1000: gold's Buy is greyed out.
 3. Press **Next headline**. The day goes to 1, a headline appears, and cash
    drops by the $200.00 daily fee.
-4. Press **Pause**. PAUSED appears, the clock and prices stop, and Buy, Sell,
-   and Next headline are greyed out. Press **Resume** and they come back.
-5. Press **End run**. The summary shows "You ended the run.", headlines
-   reached 1, final cash, and this run on the leaderboard under your name.
+4. Press **Pause**. The status line says "(paused)", the clock and prices
+   stop, and Buy, Sell, and Next headline are greyed out. Press **Resume** and
+   they come back.
+5. Press **End run**. The game-over screen says "You ended the run." and shows
+   this run on the leaderboard under your name.
 6. Reload the page and play another 2 min run. The leaderboard still has the
    first run.
