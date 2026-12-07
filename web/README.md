@@ -22,9 +22,8 @@ A browser page that plays the same game as the terminal version:
 - A message log with each trade, rejected trades (with the same messages as
   the terminal), the daily fee, and each trading term the first time it comes
   up.
-- Collapsible panels for the price history (the last 10 seconds of bids and
-  asks, like the terminal's `history`), every trading term (like `glossary`),
-  and how to play (like `help`).
+- Collapsible panels for every trading term (like `glossary`) and how to play
+  (like `help`).
 - The run ends when time runs out, when you go bankrupt, or when you press End
   run. The game-over summary shows why it ended, headlines reached, the game
   length, and final cash, then the leaderboard for that game length, with the
@@ -36,14 +35,14 @@ A browser page that plays the same game as the terminal version:
 ## How it works
 
 - `main.ml` is compiled to JavaScript (`main.bc.js`) by `js_of_ocaml`. It
-  reuses `lib/` for every game rule: `Game` for trades, headlines, pause, price
-  history, and settling; `Command.parse` to check the quantity typed;
+  reuses `lib/` for every game rule: `Game` for trades, headlines, pause, and
+  settling; `Command.parse` to check the quantity typed;
   `Settlement` for the bankrupt check and end reasons; `Glossary` for the tips;
   and `Leaderboard` to save and rank scores. `main.ml` only builds the page,
   reacts to clicks, and runs the timers.
 - Timers use `js_of_ocaml-lwt` (`Lwt_js.sleep`) instead of `lwt.unix`, which
-  can't run in a browser. Like `bin/loop.ml`, bots tick and a price history
-  snapshot is recorded once a second (not while paused), and the clock and the
+  can't run in a browser. Like `bin/loop.ml`, bots tick once a second (not
+  while paused), and the clock and the
   end of the run are checked every 0.25 seconds.
 - Scores are saved with `Leaderboard.add_and_save`, like `bin/main.ml`. In a
   browser, js_of_ocaml keeps files in memory only, so the page copies
@@ -88,9 +87,7 @@ puts `index.html` next to `main.bc.js` in `_build/default/web/`. On Linux, use
    drops by the $200.00 daily fee.
 4. Press **Pause**. PAUSED appears, the clock and prices stop, Buy and Sell
    hide, and Next headline is greyed out. Press **Resume** and they come back.
-5. Open **Price history**. It has one row per second of play, newest first,
-   and no rows were added while paused.
-6. Press **End run**. The summary shows "You ended the run.", headlines
+5. Press **End run**. The summary shows "You ended the run.", headlines
    reached 1, final cash, and this run on the leaderboard under your name.
-7. Reload the page and play another 2 min run. The leaderboard still has the
+6. Reload the page and play another 2 min run. The leaderboard still has the
    first run.
