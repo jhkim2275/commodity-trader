@@ -9,7 +9,8 @@ Team **Traders**, CS 3110. See [AUTHORS.md](AUTHORS.md).
 
 ## Build and run
 
-Install the dependencies once:
+For step-by-step setup from a fresh machine, including a short example game,
+see [INSTALL.md](INSTALL.md). In short, install the dependencies once:
 
 ```bash
 opam install dune lwt ounit2 bisect_ppx js_of_ocaml js_of_ocaml-lwt js_of_ocaml-ppx
