@@ -77,7 +77,3 @@ bisect-ppx-report html
    bids. Your score is headlines reached, then final cash.
 6. Your score is saved to `scores.txt` under your name, and the leaderboard
    for that game length shows who got each score. Then you can play again.
-
-## Planned features
-
-Several bots per commodity.

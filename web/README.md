@@ -15,8 +15,9 @@ A browser page that plays the same game as the terminal version:
   Prices refresh every second and turn green or red when they move.
 - Buy and Sell buttons are always shown, but greyed out unless that trade can
   be made right now: Buy when you can afford the quantity typed at the ask, and
-  Sell when you own that many. Both are greyed out while paused or when the quantity isn't a positive whole
-  number, and they update as you type and as prices move.
+  Sell when you own that many. Both are greyed out while paused or when the
+  quantity isn't a positive whole number, and they update as you type and as
+  prices move.
 - Next headline, Pause, Resume, and End run buttons. While paused, the clock
   and prices stop, and Next headline is greyed out.
 - A message log with each trade, rejected trades (with the same messages as
@@ -27,8 +28,8 @@ A browser page that plays the same game as the terminal version:
 - The run ends when time runs out, when you go bankrupt, or when you press End
   run. The game-over summary shows why it ended, headlines reached, the game
   length, and final cash, then the leaderboard for that game length, with the
-  name of the player who got each score. Press
-  Play again to choose a length for a new run.
+  name of the player who got each score. Press Play again to choose a length
+  for a new run.
 - Scores are saved in the browser, so they are still there after the page is
   reloaded. They are separate from the terminal version's `scores.txt`.
 
@@ -36,14 +37,14 @@ A browser page that plays the same game as the terminal version:
 
 - `main.ml` is compiled to JavaScript (`main.bc.js`) by `js_of_ocaml`. It
   reuses `lib/` for every game rule: `Game` for trades, headlines, pause, and
-  settling; `Command.parse` to check the quantity typed;
-  `Settlement` for the bankrupt check and end reasons; `Glossary` for the tips;
-  and `Leaderboard` to save and rank scores. `main.ml` only builds the page,
+  settling; `Command.parse` to check the quantity typed; `Settlement` for the
+  bankrupt check and end reasons; `Glossary` for the tips; and `Leaderboard`
+  to save and rank scores. `main.ml` only builds the page,
   reacts to clicks, and runs the timers.
 - Timers use `js_of_ocaml-lwt` (`Lwt_js.sleep`) instead of `lwt.unix`, which
   can't run in a browser. Like `bin/loop.ml`, bots tick once a second (not
-  while paused), and the clock and the
-  end of the run are checked every 0.25 seconds.
+  while paused), and the clock and the end of the run are checked every 0.25
+  seconds.
 - Scores are saved with `Leaderboard.add_and_save`, like `bin/main.ml`. In a
   browser, js_of_ocaml keeps files in memory only, so the page copies
   `scores.txt` to and from the browser's `localStorage` around each save. It
@@ -81,13 +82,13 @@ puts `index.html` next to `main.bc.js` in `_build/default/web/`. On Linux, use
    Buy button can be pressed, and every Sell button is greyed out, since you
    own nothing yet.
 2. Type 3 next to wheat and press **Buy**. Cash drops by 3 times wheat's ask,
-   "You own" shows 3, and wheat's Sell button can be pressed. Type 4 next to wheat:
-   Sell is greyed out, since you only own 3. Type 1000 next to gold: gold's
-   Buy is greyed out, since that costs far more than your cash.
+   "You own" shows 3, and wheat's Sell button can be pressed. Type 4 next to
+   wheat: Sell is greyed out, since you only own 3. Type 1000 next to gold:
+   gold's Buy is greyed out, since that costs far more than your cash.
 3. Press **Next headline**. The day goes to 1, a headline appears, and cash
    drops by the $200.00 daily fee.
-4. Press **Pause**. PAUSED appears, the clock and prices stop, Buy, Sell, and
-   Next headline are greyed out. Press **Resume** and they come back.
+4. Press **Pause**. PAUSED appears, the clock and prices stop, and Buy, Sell,
+   and Next headline are greyed out. Press **Resume** and they come back.
 5. Press **End run**. The summary shows "You ended the run.", headlines
    reached 1, final cash, and this run on the leaderboard under your name.
 6. Reload the page and play another 2 min run. The leaderboard still has the

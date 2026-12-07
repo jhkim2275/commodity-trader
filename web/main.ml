@@ -105,11 +105,14 @@ let set_enabled (b : Dom_html.element Js.t) enabled =
 
 (** [table ?id header rows] is a table with one heading cell for each string in
     [header], then one row for each list in [rows], with one element per cell.
-*)
+    The heading row goes in a [thead] and the other rows in a [tbody], which the
+    page's styles rely on. Rows added with the DOM don't get a [tbody] on their
+    own, as they do when written in HTML. *)
 let table ?id header rows =
   let t = element ?id "table" in
   let heading = element "tr" in
   append heading (List.map (text "th") header);
+  let head = element "thead" and body = element "tbody" in
   let row cells =
     let tr = element "tr" in
     List.iter
@@ -120,7 +123,9 @@ let table ?id header rows =
       cells;
     tr
   in
-  append t (heading :: List.map row rows);
+  append head [ heading ];
+  append body (List.map row rows);
+  append t [ head; body ];
   t
 
 (** [clock_text secs] is [secs] seconds as ["m:ss"], rounded up, so ["0:00"]
