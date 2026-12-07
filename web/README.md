@@ -1,7 +1,7 @@
 # Web version
 
-The browser version of the game (MS1 Task 12, owner: Danny). It plays the same
-game as the terminal version, using the same rules from `lib/`.
+This page plays the same game as the terminal version, using the same rules
+from `lib/`.
 
 ## Build and open
 
