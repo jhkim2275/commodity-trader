@@ -31,6 +31,12 @@
    (>= 5.0))
   (lwt
    (>= 5.0))
+  (js_of_ocaml
+   (>= 6.0))
+  (js_of_ocaml-lwt
+   (>= 6.0))
+  (js_of_ocaml-ppx
+   (>= 6.0))
   (ounit2 :with-test)
   (bisect_ppx :with-test))
  (tags

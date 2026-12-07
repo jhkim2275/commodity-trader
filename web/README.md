@@ -1,36 +1,83 @@
 # Web version (MS1 Task 12)
 
-Owner: Danny. Everything for the browser version of the game goes in this
+Owner: Danny. Everything for the browser version of the game is in this
 folder.
 
-## TODO (Task 12, Danny)
+## What it does
 
-Build a browser page that plays the same game as the terminal version:
+A browser page that plays the same game as the terminal version:
 
-- One screen with the headline, the clock, cash, and a row for each commodity
-  showing its live bid and ask, with Buy and Sell buttons and a quantity box.
-- Next headline, Pause, and Resume buttons.
-- The game-over summary.
-- Prices that refresh on screen every second, without the player having to
-  ask.
+- Choose a 2, 5, or 10 minute game.
+- One screen shows the day, headlines reached, the clock, today's headline,
+  cash, and net worth at the bids, plus a row for each commodity with its live
+  bid and ask, how many you own, a quantity box, and Buy and Sell buttons.
+  Prices refresh every second and turn green or red when they move.
+- Next headline, Pause, Resume, and End run buttons. While paused, the clock
+  and prices stop, and trading and Next headline are greyed out.
+- A message log with each trade, rejected trades (with the same messages as
+  the terminal), the daily fee, and each trading term the first time it comes
+  up.
+- Collapsible panels for the price history (the last 10 seconds of bids and
+  asks, like the terminal's `history`), every trading term (like `glossary`),
+  and how to play (like `help`).
+- The run ends when time runs out, when you go bankrupt, or when you press End
+  run. The game-over summary shows why it ended, headlines reached, the game
+  length, and final cash, then the leaderboard for that game length. Press
+  Play again to choose a length for a new run.
+- Scores are saved in the browser, so they are still there after the page is
+  reloaded. They are separate from the terminal version's `scores.txt`.
 
-## Rules
+## How it works
 
-- **Reuse `lib/`.** Never copy game rules into this folder. Call `Game`,
-  `Command`, and the other modules the same way `bin/loop.ml` does. If the page
-  needs something `lib/` doesn't provide, add it to `lib/` instead.
-- **Use `lwt` for timers, through `js_of_ocaml-lwt`.** Don't use `lwt.unix`,
-  which can't run in a browser.
-- **Keep `dune build` and `dune test` passing** for the terminal version.
+- `main.ml` is compiled to JavaScript (`main.bc.js`) by `js_of_ocaml`. It
+  reuses `lib/` for every game rule: `Game` for trades, headlines, pause, price
+  history, and settling; `Command.parse` to check the quantity typed;
+  `Settlement` for the bankrupt check and end reasons; `Glossary` for the tips;
+  and `Leaderboard` to save and rank scores. `main.ml` only builds the page,
+  reacts to clicks, and runs the timers.
+- Timers use `js_of_ocaml-lwt` (`Lwt_js.sleep`) instead of `lwt.unix`, which
+  can't run in a browser. Like `bin/loop.ml`, bots tick and a price history
+  snapshot is recorded once a second (not while paused), and the clock and the
+  end of the run are checked every 0.25 seconds.
+- Scores are saved with `Leaderboard.add_and_save`, like `bin/main.ml`. In a
+  browser, js_of_ocaml keeps files in memory only, so the page copies
+  `scores.txt` to and from the browser's `localStorage` around each save. It
+  reads storage again just before saving, so runs finished in another tab are
+  kept. If the browser blocks storage, scores last until the page is closed.
+- `index.html` holds the page layout and styles, and loads `main.bc.js`.
+- OCaml ints are 32 bits in a browser instead of 63, so the largest amount
+  the page can hold is $21,474,836.47. A run can't get near that: even a
+  player who knew every hidden price ended a 10 minute run below $26,000. The
+  one visible difference is a quantity over 2,147,483,647, which the page
+  rejects as "Quantity must be a positive whole number" instead of "Not enough
+  cash for that trade."
 
-## Suggested steps
+## Build and open
 
-1. Add a `dune` file here with an executable built in `js` mode (using
-   `js_of_ocaml` and `js_of_ocaml-lwt`, which are already installed in the
-   course opam switch), plus an `index.html` that loads the compiled script.
-   Get a page showing "hello" first.
-2. Show the starting market from `Game.create` in a table.
-3. Wire up the buttons with `Game.apply`, `Game.pause`, and `Game.resume`.
-4. Add a one-second timer that calls `Game.tick_bots` and redraws the table.
-5. Add the clock and the game-over screen.
-6. Document how to build and open the page in the main `README.md`.
+From the `commodity-trader` folder:
+
+```bash
+dune build
+open _build/default/web/index.html
+```
+
+`dune build` puts `index.html` next to `main.bc.js` in `_build/default/web/`.
+On Linux, use `xdg-open` instead of `open`. It needs `js_of_ocaml`,
+`js_of_ocaml-lwt`, and `js_of_ocaml-ppx` (see the main README).
+
+## Manual check
+
+1. Open the page and choose **2 min**. The clock shows 2:00 and counts down,
+   cash is $10000.00, and the prices change every second.
+2. Type 3 next to wheat and press **Buy**. Cash drops by 3 times wheat's ask,
+   and "You own" shows 3.
+3. Press **Next headline**. The day goes to 1, a headline appears, and cash
+   drops by the $200.00 daily fee.
+4. Press **Pause**. PAUSED appears, the clock and prices stop, and Buy, Sell,
+   and Next headline are greyed out. Press **Resume** and they start again.
+5. Open **Price history**. It has one row per second of play, newest first,
+   and no rows were added while paused.
+6. Press **End run**. The summary shows "You ended the run.", headlines
+   reached 1, final cash, and this run on the leaderboard.
+7. Reload the page and play another 2 min run. The leaderboard still has the
+   first run.

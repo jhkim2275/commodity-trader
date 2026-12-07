@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Commodity Trader</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        --ink: #1d2330;
+        --muted: #5c6577;
+        --line: #d9dee8;
+        --panel: #f5f7fb;
+        --accent: #1f5fbf;
+        --up: #157a3c;
+        --down: #b3261e;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #ffffff;
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          Helvetica, Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.45;
+      }
+      main {
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 24px 16px 48px;
+      }
+      h1 {
+        margin: 0 0 12px;
+        font-size: 28px;
+      }
+      h2 {
+        margin: 24px 0 8px;
+        font-size: 19px;
+      }
+      .status,
+      .money {
+        color: var(--muted);
+        margin: 4px 0;
+      }
+      .status span[id],
+      .money span[id] {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .clock {
+        font-variant-numeric: tabular-nums;
+      }
+      .badge {
+        margin-left: 10px;
+        padding: 2px 8px;
+        border-radius: 4px;
+        background: #fde68a;
+        color: #6b4e00;
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .hidden {
+        display: none;
+      }
+      .headline {
+        margin: 12px 0;
+        padding: 12px 14px;
+        background: var(--panel);
+        border-left: 4px solid var(--accent);
+        font-size: 18px;
+        font-weight: 600;
+      }
+      .table-wrap {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 12px 0;
+      }
+      th,
+      td {
+        padding: 6px 8px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        white-space: nowrap;
+      }
+      th {
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .num {
+        font-variant-numeric: tabular-nums;
+      }
+      .up {
+        color: var(--up);
+      }
+      .down {
+        color: var(--down);
+      }
+      .qty {
+        width: 72px;
+        padding: 4px 6px;
+        font-size: 15px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+      }
+      button {
+        padding: 6px 14px;
+        font-size: 15px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: #ffffff;
+        color: var(--ink);
+        cursor: pointer;
+      }
+      button:hover:not([disabled]) {
+        border-color: var(--accent);
+      }
+      button[disabled] {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      button.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #ffffff;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 12px 0;
+      }
+      .log {
+        margin: 0;
+        padding: 10px 14px 10px 30px;
+        background: var(--panel);
+        border-radius: 6px;
+        min-height: 48px;
+      }
+      .log li + li {
+        margin-top: 4px;
+      }
+      .log li:first-child {
+        font-weight: 600;
+      }
+      .panel {
+        margin-top: 16px;
+      }
+      .panel summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .tip {
+        padding: 8px 12px;
+        background: var(--panel);
+        border-radius: 6px;
+      }
+      .note {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      @media (max-width: 640px) {
+        th,
+        td {
+          padding: 6px 4px;
+        }
+        .qty {
+          width: 52px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="app">
+      <p>Loading the game...</p>
+      <p class="note">
+        If this message doesn't go away, the game hasn't been built. From the
+        commodity-trader folder, run <code>dune build</code>, then open
+        <code>_build/default/web/index.html</code> instead of this file.
+      </p>
+      <noscript>Commodity Trader needs JavaScript to run.</noscript>
+    </main>
+    <script src="main.bc.js"></script>
+  </body>
+</html>

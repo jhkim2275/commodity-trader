@@ -1,8 +1,9 @@
 # Commodity Trader
 
-A single-player terminal game. Trade wheat, oil, gold, lumber, and cattle
-against bots while news headlines move prices. Get through as many headlines
-as you can before the clock runs out. Final cash breaks ties.
+A single-player trading game for the terminal and the browser. Trade wheat,
+oil, gold, lumber, and cattle against bots while news headlines move prices.
+Get through as many headlines as you can before the clock runs out. Final cash
+breaks ties.
 
 Team **Traders**, CS 3110. See [AUTHORS.md](AUTHORS.md).
 
@@ -11,7 +12,7 @@ Team **Traders**, CS 3110. See [AUTHORS.md](AUTHORS.md).
 Install the dependencies once:
 
 ```bash
-opam install dune lwt ounit2 bisect_ppx
+opam install dune lwt ounit2 bisect_ppx js_of_ocaml js_of_ocaml-lwt js_of_ocaml-ppx
 ```
 
 Then:
@@ -27,6 +28,21 @@ dune exec commodity_trader
 ```bash
 dune test
 ```
+
+## Play in a browser
+
+`dune build` also builds a web version of the same game in `web/`. It runs the
+same rules from `lib/`, compiled to JavaScript with js_of_ocaml. After
+`dune build`, open this file in a browser (from the `commodity-trader` folder):
+
+```bash
+open _build/default/web/index.html
+```
+
+On Linux, use `xdg-open` instead of `open`. Pick a game length, then use the
+Buy and Sell buttons, Next headline, Pause, Resume, and End run. Prices update
+every second. Scores are saved in the browser, separately from `scores.txt`.
+See [web/README.md](web/README.md) for details.
 
 ## Test coverage
 
@@ -49,11 +65,17 @@ bisect-ppx-report html
 2. Each "day" shows a news headline. Bots quote a bid and an ask for every
    commodity, and the quotes move every second.
 3. Type `buy <commodity> <qty>` or `sell <commodity> <qty>`, `status` to see
-   the market, and `next` for the next headline.
-4. When time runs out (or you `quit`), everything you hold is sold at the
-   current bid. Your score is headlines reached, then final cash.
+   the market, and `next` for the next headline. Each new day costs a $200.00
+   living fee.
+4. `pause` stops the clock and freezes prices until you type `resume`.
+   `history` shows the last 10 seconds of prices, and `glossary` explains
+   trading terms. Type `help` for every command.
+5. The run ends when time runs out, when you `quit`, or when you go bankrupt
+   (net worth at $0 or below). Everything you hold is sold at the next day's
+   bids. Your score is headlines reached, then final cash.
+6. The leaderboard for that game length is saved to `scores.txt`. Then you
+   can play again.
 
 ## Planned features
 
-Pause/resume, price history, trading-term tips, a saved leaderboard, replay,
-more bots, and a web version.
+Several bots per commodity.
