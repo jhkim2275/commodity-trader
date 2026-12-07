@@ -224,6 +224,9 @@ let name_tests =
       assert_clean "Wyatt Cox" "  Wyatt Cox \t" );
     ( "commas and control characters become spaces" >:: fun _ ->
       assert_clean "A B C D" "A,B\nC\rD" );
+    ( "the delete character becomes a space" >:: fun _ ->
+      (* "\127" (DEL) is a control character, like newline. *)
+      assert_clean "A B" "A\127B" );
     ( "each run of spaces becomes one space" >:: fun _ ->
       assert_clean "Wyatt Cox" "Wyatt, Cox";
       assert_clean "a b" "a   \t\n b" );
