@@ -34,10 +34,12 @@ let tips game terms =
   if explained = [] then [] else ("" :: explained) @ [ "" ]
 
 (** [play_tips game terms] is [tips game terms] during play: when there are new
-    tips, it also reminds the player that they can pause to read them. *)
+    tips and the game isn't already paused, it also reminds the player that they
+    can pause to read them. *)
 let play_tips game terms =
   match tips game terms with
   | [] -> []
+  | lines when !game.Game.phase = Game.Paused -> lines
   | lines -> lines @ [ "(Type \"pause\" to stop the clock while you read.)" ]
 
 (** Moves every bot's quote and records a history snapshot once per

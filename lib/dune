@@ -7,7 +7,7 @@
 ;   core/    shared types, commodities, command parsing
 ;   market/  headlines, hidden true values, bots
 ;   player/  portfolio and end-of-game settlement
-;   game/    clock and the whole game state
+;   game/    clock, price history, leaderboard, and the whole game state
 
 (include_subdirs unqualified)
 

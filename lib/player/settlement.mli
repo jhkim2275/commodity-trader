@@ -10,6 +10,8 @@ type reason =
   | Bankrupt  (** Net worth reached $0 (Task 9). *)
 
 val reason_to_string : reason -> string
+(** [reason_to_string r] is a sentence telling the player why the run ended,
+    e.g. ["Time ran out."]. *)
 
 val bankrupt :
   Portfolio.t -> sale_price:(Types.commodity -> Types.price) -> bool

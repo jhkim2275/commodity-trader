@@ -8,7 +8,8 @@ Game rules live in `lib/` as pure OCaml (no Lwt, no I/O), so every rule can
 be unit tested. `lib/` is split into folders by topic (`core/`, `market/`,
 `player/`, `game/`). The folders are only for organization: every module is
 still used as `Commodity_trader.<Module>`, e.g. `Commodity_trader.Bot`.
-The terminal app in `bin/` runs those rules live with Lwt.
+The terminal app in `bin/` runs those rules live with Lwt, and the browser
+version in `web/` runs the same rules with js_of_ocaml.
 
 | File | What it does | Owner |
 | --- | --- | --- |
@@ -50,54 +51,52 @@ in parallel.
 
 ### Shreya
 
-- `lib/core/glossary.ml`: choose the `seen` type, then `name`,
-  `definition`, and `introduce`.
-- `lib/market/headline.ml`: `shuffle`; then use it in `Game.create` and when
-  `Game.next_day` refills the deck, and update the two tests that expected
-  the old fixed order (in `test_game.ml` and `test_integration.ml`).
-- `lib/player/settlement.ml`: `bankrupt`, and the `Bankrupt` message in
-  `reason_to_string`.
+- `lib/core/glossary.ml`: the `seen` type, `name`, `definition`, and
+  `introduce`.
+- `lib/market/headline.ml`: `shuffle`, used when a game starts and each time
+  the deck is refilled.
+- `lib/player/settlement.ml`: `bankrupt` and the `Bankrupt` message.
 - `lib/player/portfolio.ml`: `pay`, which takes the daily fee out of cash.
 - Tests: `test/test_glossary.ml`, plus shuffle, bankrupt, and `pay` tests in
   `test_headline.ml`, `test_settlement.ml`, and `test_portfolio.ml`.
 
 ### Connie
 
-- `lib/game/clock.ml`: `is_paused`, `pause`, and `resume` (change the clock's
-  representation as needed).
-- `lib/core/command.ml`: parse `pause`, `resume`, `history`, and `glossary`.
-- `lib/game/history.ml`: choose the `t` type, then `record` and `to_list`.
-- Tests: `test/test_history.ml`, pause tests in `test_clock.ml`, new commands
-  in `test_command.ml`, and whole-run pause and history tests in
+- `lib/game/clock.ml`: `is_paused`, `pause`, and `resume`.
+- `lib/core/command.ml`: parsing `pause`, `resume`, `history`, and
+  `glossary`.
+- `lib/game/history.ml`: the `t` type, `record`, and `to_list`.
+- Tests: `test/test_history.ml`, pause tests in `test_clock.ml`, the new
+  commands in `test_command.ml`, and whole-run pause and history tests in
   `test_integration.ml`.
 
 ### Danny
 
 - `lib/game/leaderboard.ml`: `compare_entries`, `load`, `save`,
   `add_and_save`, and `top`.
-- `bin/render.ml`: `history`, `glossary`, and `leaderboard`; a `[PAUSED]`
+- `bin/render.ml`: `history`, `glossary`, and `leaderboard`; the `[PAUSED]`
   marker in `status`; the `Bankrupt` reason and `Game.settle` cash in
-  `game_over`; new commands and the daily fee in `help`.
+  `game_over`; the new commands and the daily fee in `help`.
 - Tests: `test/test_leaderboard.ml`.
-- `web/`: the web version, a browser page that plays the game using the same
-  `lib/` code, compiled to JavaScript with `js_of_ocaml`. Steps are in
-  `web/README.md`.
+- `web/`: the browser version, which plays the game with the same `lib/` code
+  compiled to JavaScript with `js_of_ocaml` (see `web/README.md`).
 
 ### Junghoon
 
 - `lib/game/game.ml`: `pause`, `resume`, `record_history`, `introduce`, and
-  `settle`; reject buy, sell, and next while paused in `apply`, and handle the
-  new commands there; charge `daily_fee` each new day in `next_day`.
-- Tests: `test_game.ml`, and update the two tests whose cash or messages
-  change with the fee (in `test_game.ml` and `test_integration.ml`).
+  `settle`; rejecting buy, sell, and next while paused in `apply`; charging
+  `daily_fee` each new day.
+- Tests: `test_game.ml`, and the integration tests whose cash or messages
+  changed with the fee.
 
 ### Wyatt
 
-- `bin/loop.ml`: skip ticks while paused and record history each tick
-  (`ticker`); end the run when bankrupt (`deadline_watcher`); show term tips
-  the first time they appear; handle the new commands in `respond`.
-- `bin/main.ml`: save the score and show the leaderboard after each run; offer
-  to play again with a fresh game.
+- `bin/loop.ml`: skipping ticks while paused and recording history each tick
+  (`ticker`); ending the run on bankruptcy (`deadline_watcher`, and after each
+  command); term tips the first time they appear; the new commands in
+  `respond`.
+- `bin/main.ml`: player names, saving the score and showing the leaderboard
+  after each run, and playing again with a fresh game.
 
 ## Working on your part
 
