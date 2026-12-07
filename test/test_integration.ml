@@ -2,9 +2,6 @@
    the way the terminal app does. Each module's own behavior is tested in its
    test_<module>.ml; these check that the pieces connect. *)
 
-(* TODO (Tasks 6-7, Connie): add whole-run tests for pause/resume and price
-   history. *)
-
 open OUnit2
 open Commodity_trader
 open Types
@@ -91,4 +88,42 @@ let tests =
                assert_bool "not expired"
                  (Clock.expired g.clock ~now:(50. +. secs)))
              [ Two_min; Five_min; Ten_min ] );
+         ( "pausing a run stops the clock and blocks trading until resume"
+         >:: fun _ ->
+           let g = play (new_game ()) [ "buy wheat 1" ] in
+           (* Paused at 30s with 90s left. *)
+           let g, _ = Game.pause ~now:30. g in
+           assert_bool "paused game changed"
+             (play g [ "buy wheat 1"; "sell wheat 1"; "next" ] == g);
+           assert_equal 90. (Clock.remaining g.clock ~now:100.);
+           (* Resumed at 100s, so the run now ends at 190s. *)
+           let g, _ = Game.resume ~now:100. g in
+           assert_bool "expired early" (not (Clock.expired g.clock ~now:189.9));
+           assert_bool "not expired" (Clock.expired g.clock ~now:190.);
+           let g = play g [ "sell wheat 1" ] in
+           assert_equal 0 (Portfolio.holding g.portfolio Wheat) );
+         ( "history keeps the last 10 seconds of play, skipping paused time"
+         >:: fun _ ->
+           (* Like the loop: each second, tick the bots and record. Seconds 1-5
+              are played, the game is paused from 5.5s to 50s, then seconds
+              51-58 count as 6.5-13.5s of play, recorded as 6-13. *)
+           let tick_and_record g now =
+             Game.record_history ~now (Game.tick_bots g)
+           in
+           let g =
+             List.fold_left tick_and_record (new_game ()) [ 1.; 2.; 3.; 4.; 5. ]
+           in
+           let g, _ = Game.pause ~now:5.5 g in
+           let g, _ = Game.resume ~now:50. g in
+           let g =
+             List.fold_left tick_and_record g
+               (List.init 8 (fun i -> float_of_int (51 + i)))
+           in
+           match History.to_list g.history with
+           | newest :: _ as snaps ->
+               assert_equal
+                 [ 13; 12; 11; 10; 9; 8; 7; 6; 5; 4 ]
+                 (List.map (fun (s : History.snapshot) -> s.elapsed) snaps);
+               assert_equal (Game.quotes g) newest.quotes
+           | [] -> assert_failure "history is empty" );
        ]

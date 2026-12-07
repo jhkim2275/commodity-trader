@@ -7,11 +7,10 @@ type snapshot = {
   quotes : (Types.commodity * Types.quote) list;
 }
 
-(* TODO (Task 7, Connie): choose a representation for the history, then update
-   [empty] to match. *)
-type t = unit
+(* The snapshots, newest first, never more than [capacity]. *)
+type t = snapshot list
 
 let capacity = 10
-let empty = ()
-let record s h = failwith "TODO (Task 7, Connie): History.record"
-let to_list h = failwith "TODO (Task 7, Connie): History.to_list"
+let empty = []
+let record s h = List.filteri (fun i _ -> i < capacity) (s :: h)
+let to_list h = h

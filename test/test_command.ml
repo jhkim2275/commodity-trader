@@ -1,8 +1,5 @@
 (* Tests for Command. *)
 
-(* TODO (Tasks 6-8, Connie): test parsing "pause", "resume", "history", and
-   "glossary". *)
-
 open OUnit2
 open Commodity_trader
 open Types
@@ -25,6 +22,10 @@ let tests =
              ("STATUS", Ok Command.Status);
              ("  Help  ", Ok Command.Help);
              ("quit", Ok Command.Quit);
+             ("pause", Ok Command.Pause);
+             ("RESUME", Ok Command.Resume);
+             ("history", Ok Command.History);
+             (" Glossary ", Ok Command.Glossary);
            ];
          parses "buy and sell take a commodity and a quantity"
            [
