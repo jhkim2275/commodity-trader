@@ -54,6 +54,11 @@ let rec ticker game =
 let bankrupt (g : Game.t) =
   Settlement.bankrupt g.portfolio ~sale_price:(fun c -> (Game.quote g c).bid)
 
+(** Tells the player the run is over because they went bankrupt. *)
+let announce_bankrupt () =
+  let* () = print_lines [ ""; "You're bankrupt!" ] in
+  Lwt.return Settlement.Bankrupt
+
 (** Ends the run once the clock expires or the player goes bankrupt, even while
     the player is idle at the prompt. *)
 let rec deadline_watcher game =
@@ -61,9 +66,7 @@ let rec deadline_watcher game =
   if Clock.expired !game.Game.clock ~now:(now ()) then
     let* () = print_lines [ ""; "Time's up!" ] in
     Lwt.return Settlement.Time_up
-  else if bankrupt !game then
-    let* () = print_lines [ ""; "You're bankrupt!" ] in
-    Lwt.return Settlement.Bankrupt
+  else if bankrupt !game then announce_bankrupt ()
   else deadline_watcher game
 
 (** The current status screen (headline, time, market, portfolio). *)
@@ -109,7 +112,11 @@ let respond game (cmd : Command.t) =
       in
       shown @ play_tips game terms
 
-(** Runs typed commands until the player quits, input ends, or time is up. *)
+(** Runs typed commands until the player quits, input ends, time is up, or a
+    command leaves the player bankrupt. Bankruptcy is checked right after each
+    command, not only by the deadline watcher: the watcher looks every
+    [deadline_poll] seconds, and input typed or pasted faster than that could
+    otherwise keep playing below $0. *)
 let rec input_loop game =
   let* () = prompt () in
   let* line = Lwt_io.read_line_opt Lwt_io.stdin in
@@ -122,7 +129,7 @@ let rec input_loop game =
       | Ok Quit -> Lwt.return Settlement.Player_quit
       | Ok cmd ->
           let* () = print_lines (respond game cmd) in
-          input_loop game
+          if bankrupt !game then announce_bankrupt () else input_loop game
       | Error msg ->
           let* () = print_lines [ msg ] in
           input_loop game)
