@@ -41,7 +41,8 @@ let help =
     [125]. Requires [total >= 0]. *)
 let minutes_seconds total = Printf.sprintf "%d:%02d" (total / 60) (total mod 60)
 
-(* Rounds up, so "0:00" shows only once time is up. NaN also shows "0:00". *)
+(** [time_left secs] is [secs] as ["m:ss"]. It rounds up, so "0:00" shows only
+    once time is up. NaN also shows "0:00". *)
 let time_left secs =
   minutes_seconds
     (if not (secs > 0.) then 0 else int_of_float (Float.ceil secs))
@@ -127,6 +128,14 @@ let game_over reason (g : Game.t) =
      ]
     @ sold_note)
 
+(** [width s] is how many characters [s] takes up on screen, counting each UTF-8
+    character once (a byte from 0x80 to 0xBF continues the character before it),
+    so a name like "Zoë" lines up with the others. *)
+let width s =
+  String.fold_left
+    (fun n ch -> if Char.code ch land 0xC0 = 0x80 then n else n + 1)
+    0 s
+
 (** [table ~indent rows] is [rows] laid out as text columns, one line per row,
     each starting with [indent]. Every cell is right-aligned in a column as wide
     as that column's widest cell, with two spaces between columns. Requires
@@ -134,11 +143,11 @@ let game_over reason (g : Game.t) =
 let table ~indent rows =
   let widths =
     List.fold_left
-      (List.map2 (fun width cell -> max width (String.length cell)))
+      (List.map2 (fun w cell -> max w (width cell)))
       (List.map (fun _ -> 0) (List.hd rows))
       rows
   in
-  let pad width cell = String.make (width - String.length cell) ' ' ^ cell in
+  let pad w cell = String.make (w - width cell) ' ' ^ cell in
   List.map
     (fun row -> indent ^ String.concat "  " (List.map2 pad widths row))
     rows

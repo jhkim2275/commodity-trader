@@ -1,6 +1,7 @@
 open Commodity_trader
 open Lwt.Syntax
 
+(** Seconds between bot quote updates. *)
 let tick_interval = 1.0
 
 (** How often the deadline watcher checks the clock and for bankruptcy. *)
@@ -59,13 +60,16 @@ let announce_bankrupt () =
   let* () = print_lines [ ""; "You're bankrupt!" ] in
   Lwt.return Settlement.Bankrupt
 
+(** Tells the player the run is over because the clock ran out. *)
+let announce_time_up () =
+  let* () = print_lines [ ""; "Time's up!" ] in
+  Lwt.return Settlement.Time_up
+
 (** Ends the run once the clock expires or the player goes bankrupt, even while
     the player is idle at the prompt. *)
 let rec deadline_watcher game =
   let* () = Lwt_unix.sleep deadline_poll in
-  if Clock.expired !game.Game.clock ~now:(now ()) then
-    let* () = print_lines [ ""; "Time's up!" ] in
-    Lwt.return Settlement.Time_up
+  if Clock.expired !game.Game.clock ~now:(now ()) then announce_time_up ()
   else if bankrupt !game then announce_bankrupt ()
   else deadline_watcher game
 
@@ -123,7 +127,7 @@ let rec input_loop game =
   match line with
   | None -> Lwt.return Settlement.Player_quit
   | Some _ when Clock.expired !game.Game.clock ~now:(now ()) ->
-      Lwt.return Settlement.Time_up
+      announce_time_up ()
   | Some line -> (
       match Command.parse line with
       | Ok Quit -> Lwt.return Settlement.Player_quit

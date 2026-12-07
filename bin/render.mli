@@ -10,9 +10,6 @@ val welcome : string
 val help : string
 (** The list of commands, for the [help] command. *)
 
-val time_left : float -> string
-(** [time_left secs] formats seconds as ["m:ss"]. *)
-
 val market : Game.t -> string
 (** A table with one row per commodity: name, bid, ask. *)
 

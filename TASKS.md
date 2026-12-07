@@ -33,9 +33,9 @@ The terminal app in `bin/` runs those rules live with Lwt.
 
 ## Next features
 
-Each function below is a stub labeled `TODO (Task N, Name)`. Search for
-`TODO` and your name to find all of yours. Build in this order: pause first,
-since the other features build on it, then everything else in parallel.
+All of these are done as of MS3. The lists below record who built what.
+Pause came first, since the other features build on it, then everything else
+in parallel.
 
 | Feature | MS1 task |
 | --- | --- |
@@ -53,9 +53,8 @@ since the other features build on it, then everything else in parallel.
 - `lib/core/glossary.ml`: choose the `seen` type, then `name`,
   `definition`, and `introduce`.
 - `lib/market/headline.ml`: `shuffle`; then use it in `Game.create` and when
-  `Game.next_day` refills the deck (TODOs there), and update the two tests
-  that expect the old fixed order (TODOs in `test_game.ml` and
-  `test_integration.ml`).
+  `Game.next_day` refills the deck, and update the two tests that expected
+  the old fixed order (in `test_game.ml` and `test_integration.ml`).
 - `lib/player/settlement.ml`: `bankrupt`, and the `Bankrupt` message in
   `reason_to_string`.
 - `lib/player/portfolio.ml`: `pay`, which takes the daily fee out of cash.
@@ -90,7 +89,7 @@ since the other features build on it, then everything else in parallel.
   `settle`; reject buy, sell, and next while paused in `apply`, and handle the
   new commands there; charge `daily_fee` each new day in `next_day`.
 - Tests: `test_game.ml`, and update the two tests whose cash or messages
-  change with the fee (TODOs in `test_game.ml` and `test_integration.ml`).
+  change with the fee (in `test_game.ml` and `test_integration.ml`).
 
 ### Wyatt
 
@@ -102,19 +101,12 @@ since the other features build on it, then everything else in parallel.
 
 ## Working on your part
 
-This is only a skeleton RIGHT NOW
-
 - Each `.mli` file is the spec and the contract between teammates. Read it
-  before you write the matching `.ml`. Discuss any change to an `.mli` with
+  before you change the matching `.ml`. Discuss any change to an `.mli` with
   the team first, since other modules depend on it.
-- In each `.ml`, every function body is a stub:
-  `failwith "TODO (Task N, Name): ..."`. Search for `TODO` to find yours.
-- Where a type is hidden in the `.mli` (e.g. `Portfolio.t`), the `.ml` has a
-  placeholder `type t = unit`. Replace it with the representation you choose.
-- Each `test/test_<module>.ml` has an empty `tests` list. Add your tests
-  there.
-- `dune build` and `dune test` pass with the stubs, and the current game
-  still plays. A new feature only works once every stub it uses is filled in.
+- Add tests for your module to its `test/test_<module>.ml`. Take expected
+  values from the `.mli` spec, worked out by hand, not from the code.
+- `dune build`, `dune test`, and `dune build @fmt` must pass before merging.
 - Prices are whole cents (`int`).
 - Randomness always comes from a `Random.State.t` passed in, so tests can
   use a fixed seed and get the same result every time.

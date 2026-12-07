@@ -1,10 +1,10 @@
 (* The browser version of the game. Owner: Danny (Task 12). See web/README.md.
 
    The page plays the same game as the terminal version by calling the same
-   rules in lib/ (Game, Command, Settlement, Glossary, History, and
-   Leaderboard). This file only builds the page, reacts to clicks, and runs the
-   timers: the page uses js_of_ocaml, and the timers use js_of_ocaml-lwt in
-   place of lwt.unix, which can't run in a browser. *)
+   rules in lib/ (Game, Command, Settlement, Glossary, and Leaderboard). This
+   file only builds the page, reacts to clicks, and runs the timers: the page
+   uses js_of_ocaml, and the timers use js_of_ocaml-lwt in place of lwt.unix,
+   which can't run in a browser. *)
 
 open Js_of_ocaml
 open Commodity_trader
@@ -62,6 +62,30 @@ let append (parent : Dom_html.element Js.t) children =
 
 (** [clear el] removes everything inside [el]. *)
 let clear (el : Dom_html.element Js.t) = el##.innerHTML := Js.string ""
+
+(** [card ?id ?cls children] is a boxed section of the page holding [children].
+    [cls] adds more CSS classes after ["card"]. *)
+let card ?id ?cls children =
+  let cls =
+    match cls with
+    | Some c -> "card " ^ c
+    | None -> "card"
+  in
+  let el = element ?id ~cls "section" in
+  append el children;
+  el
+
+(** [stat label value] is a small tile showing [label] above [value]. *)
+let stat label (value : Dom_html.element Js.t) =
+  let el = element ~cls:"stat" "div" in
+  append el [ text ~cls:"stat-label" "span" label; value ];
+  el
+
+(** [title_bar extra] is the page header: the game's name, then [extra]. *)
+let title_bar extra =
+  let bar = element ~cls:"title-bar" "header" in
+  append bar (text "h1" "Commodity Trader" :: extra);
+  bar
 
 (** [button ?id ?cls label on_click] is a button showing [label] that runs
     [on_click ()] when it is clicked. *)
@@ -143,25 +167,6 @@ let glossary_panel () =
   in
   panel "Trading terms" (List.map term Glossary.all_terms)
 
-(** [history_table h] is a table of the snapshots in [h], newest first, with
-    each commodity's bid and ask, or a note if there are none yet. *)
-let history_table h =
-  match History.to_list h with
-  | [] -> text ~cls:"note" "p" "No prices yet. One is recorded every second."
-  | snapshots ->
-      let row (s : History.snapshot) =
-        text "span" (string_of_int s.day)
-        :: text ~cls:"num" "span" (clock_text (float_of_int s.elapsed))
-        :: List.map
-             (fun c ->
-               let ({ bid; ask } : Types.quote) = List.assoc c s.quotes in
-               text ~cls:"num" "span" (price bid ^ " / " ^ price ask))
-             Commodity.all
-      in
-      table ~id:"history"
-        ("Day" :: "Time" :: List.map Commodity.to_string Commodity.all)
-        (List.map row snapshots)
-
 (** [storage ()] is the browser's local storage, or [None] if the browser
     doesn't have it or blocks it, as some private windows do. *)
 let storage () =
@@ -231,7 +236,6 @@ type view = {
   pause : Dom_html.element Js.t;
   resume : Dom_html.element Js.t;
   log : Dom_html.element Js.t;
-  history : Dom_html.element Js.t;
 }
 (** The page elements that change while a run is being played. *)
 
@@ -333,11 +337,6 @@ let refresh r =
   set_enabled v.next playing;
   set_enabled v.pause playing;
   set_enabled v.resume (not playing)
-
-(** [refresh_history r] redraws [r]'s price history table. *)
-let refresh_history r =
-  clear r.view.history;
-  append r.view.history [ history_table r.game.history ]
 
 (** [refresh_clock r] redraws only the time left in [r]. The end-of-run check
     calls this 4 times a second, and redrawing only the clock leaves the rest of
@@ -474,11 +473,12 @@ let rec show_start () =
   name_box##setAttribute (Js.string "placeholder")
     (Js.string Leaderboard.anonymous);
   name_box##setAttribute (Js.string "aria-label") (Js.string "Your name");
-  let lengths = element ~cls:"controls" "div" in
+  name_box##.className := Js.string "name-box";
+  let lengths = element ~cls:"lengths" "div" in
   append lengths
     (List.map
        (fun (d, id) ->
-         button ~id ~cls:"primary" (Types.string_of_duration d) (fun () ->
+         button ~id ~cls:"primary big" (Types.string_of_duration d) (fun () ->
              player_name := Js.to_string name_box##.value;
              start d))
        [
@@ -486,19 +486,24 @@ let rec show_start () =
          (Types.Five_min, "start-5");
          (Types.Ten_min, "start-10");
        ]);
+  let name_label = text "label" "Your name" in
+  name_label##setAttribute (Js.string "for") (Js.string "player-name");
   append root
     [
-      text "h1" "Commodity Trader";
-      text "p"
-        "Trade wheat, oil, gold, lumber, and cattle as the news breaks. Reach \
-         as many headlines as you can before the clock runs out.";
-      text "h2" "Your name";
-      text ~cls:"note" "p" "It's shown on the leaderboard next to your scores.";
-      (name_box :> Dom_html.element Js.t);
-      text "h2" "Choose a game length";
-      lengths;
-      text "h2" "How to play";
-      rules ();
+      title_bar [];
+      card ~cls:"hero"
+        [
+          text ~cls:"lead" "p"
+            "Trade wheat, oil, gold, lumber, and cattle as the news breaks. \
+             Reach as many headlines as you can before the clock runs out.";
+          name_label;
+          (name_box :> Dom_html.element Js.t);
+          text ~cls:"note" "p"
+            "It's shown on the leaderboard next to your scores.";
+          text "h2" "Choose a game length";
+          lengths;
+        ];
+      card [ text "h2" "How to play"; rules () ];
       glossary_panel ();
     ]
 
@@ -519,7 +524,6 @@ and start d =
   in
   active := Some r;
   refresh r;
-  refresh_history r;
   say r (play_tips r screen_terms);
   Lwt.async (fun () -> ticker r);
   Lwt.async (fun () -> watcher r)
@@ -534,27 +538,17 @@ and build_view () =
   let day = span "day" and reached = span "reached" in
   let time_left = span ~cls:"clock" "time-left" in
   let paused = text ~id:"paused" ~cls:"badge hidden" "span" "PAUSED" in
-  let status = element ~cls:"status" "div" in
-  append status
-    [
-      text "span" "Day ";
-      day;
-      text "span" " | Headlines reached ";
-      reached;
-      text "span" " | Time left ";
-      time_left;
-      paused;
-    ];
   let headline = text ~id:"headline" ~cls:"headline" "p" "" in
   let cash = span ~cls:"num" "cash"
   and net_worth = span ~cls:"num" "net-worth" in
-  let money = element ~cls:"money" "div" in
-  append money
+  let stats = element ~cls:"stats" "div" in
+  append stats
     [
-      text "span" "Cash ";
-      cash;
-      text "span" " | Net worth at the bids ";
-      net_worth;
+      stat "Time left" time_left;
+      stat "Day" day;
+      stat "Headlines" reached;
+      stat "Cash" cash;
+      stat "Net worth" net_worth;
     ];
   let make_row c =
     let name = Commodity.to_string c in
@@ -579,7 +573,7 @@ and build_view () =
       let b =
         button
           ~id:(verb ^ "-" ^ name)
-          label
+          ~cls:verb label
           (when_playing (fun r -> trade r c verb))
       in
       b##setAttribute (Js.string "aria-label") (Js.string (label ^ " " ^ name));
@@ -598,17 +592,18 @@ and build_view () =
   let rows = List.map make_row Commodity.all in
   let market =
     table ~id:"market"
-      [ "Commodity"; "Bid"; "Ask"; "You own"; "Quantity"; ""; "" ]
+      [ "Commodity"; "Bid"; "Ask"; "You own"; "Quantity"; "" ]
       (List.map
          (fun (c, row) ->
+           let trade_buttons = element ~cls:"trade-buttons" "div" in
+           append trade_buttons [ row.buy; row.sell ];
            [
-             text "span" (Commodity.to_string c);
+             text ~cls:"commodity" "span" (Commodity.to_string c);
              row.bid;
              row.ask;
              row.owned;
              (row.qty :> Dom_html.element Js.t);
-             row.buy;
-             row.sell;
+             trade_buttons;
            ])
          rows)
   in
@@ -633,25 +628,19 @@ and build_view () =
   let market_box = element ~cls:"table-wrap" "div" in
   append market_box [ market ];
   let log = element ~id:"log" ~cls:"log" "ul" in
-  let history = element ~cls:"table-wrap" "div" in
   append root
     [
-      text "h1" "Commodity Trader";
-      status;
-      headline;
-      money;
-      market_box;
-      controls;
-      text "h2" "Messages";
-      log;
-      panel ~id:"history-panel"
-        (Printf.sprintf "Price history (last %d seconds)" History.capacity)
+      title_bar [ paused ];
+      stats;
+      card ~cls:"news" [ text ~cls:"eyebrow" "p" "Today's headline"; headline ];
+      card
         [
-          text ~cls:"note" "p"
-            "Newest first. Time is how long you had played; prices are bid / \
-             ask.";
-          history;
+          text "h2" "Market";
+          text ~cls:"note" "p" "You buy at the ask and sell at the bid.";
+          market_box;
+          controls;
         ];
+      card [ text "h2" "Messages"; log ];
       glossary_panel ();
       panel "How to play" [ rules () ];
     ];
@@ -668,7 +657,6 @@ and build_view () =
     pause;
     resume;
     log;
-    history;
   }
 
 (** [finish r reason] ends [r] for [reason], stops its timers, saves its score,
@@ -702,45 +690,62 @@ and finish r reason =
   in
   let root = app () in
   clear root;
+  let stats = element ~cls:"stats" "div" in
+  let change = final_cash - Game.starting_cash in
+  append stats
+    [
+      stat "Headlines"
+        (text ~id:"end-headlines" "span" (string_of_int g.headlines_reached));
+      stat "Final cash"
+        (text ~id:"final-cash" ~cls:"num" "span" (price final_cash));
+      stat "Profit"
+        (text
+           ~cls:("num " ^ if change >= 0 then "up" else "down")
+           "span"
+           ((if change >= 0 then "+" else "-") ^ price (abs change)));
+      stat "Game length" (text "span" (Types.string_of_duration g.duration));
+    ];
+  let leaderboard_box = element ~cls:"table-wrap" "div" in
+  append leaderboard_box [ leaderboard g.duration entries ];
   append root
-    ([
-       text "h1" "Commodity Trader";
-       text "h2" "Game over";
-       text ~id:"end-reason" ~cls:"headline" "p"
-         (Settlement.reason_to_string reason);
-       text ~id:"end-headlines" "p"
-         (Printf.sprintf "Headlines reached: %d" g.headlines_reached);
-       text "p" ("Game length: " ^ Types.string_of_duration g.duration);
-       text ~id:"final-cash" "p"
-         (Printf.sprintf "Final cash: %s (you started with %s)"
-            (price final_cash) (price Game.starting_cash));
-     ]
-    @ sold_note
-    @ List.map (text ~cls:"tip" "p") end_tips
-    @ [
-        text "h2"
-          (Printf.sprintf "Leaderboard for %s games"
-             (Types.string_of_duration g.duration));
-        text ~cls:"note" "p" "Most headlines first, then most final cash.";
-        leaderboard g.duration entries;
-        text ~cls:"note" "p"
-          "Scores are saved in this browser, separately from the terminal \
-           version's scores.txt.";
-        button ~id:"play-again" ~cls:"primary" "Play again" show_start;
-      ])
+    [
+      title_bar [];
+      card ~cls:"news"
+        ([
+           text ~cls:"eyebrow" "p" "Game over";
+           text ~id:"end-reason" ~cls:"headline" "p"
+             (Settlement.reason_to_string reason);
+           text ~cls:"note" "p"
+             (Printf.sprintf "You started with %s." (price Game.starting_cash));
+         ]
+        @ sold_note
+        @ List.map (text ~cls:"tip" "p") end_tips);
+      stats;
+      card
+        [
+          text "h2"
+            (Printf.sprintf "Leaderboard for %s games"
+               (Types.string_of_duration g.duration));
+          text ~cls:"note" "p" "Most headlines first, then most final cash.";
+          leaderboard_box;
+          text ~cls:"note" "p"
+            "Scores are saved in this browser, separately from the terminal \
+             version's scores.txt.";
+        ];
+      button ~id:"play-again" ~cls:"primary big" "Play again" show_start;
+    ]
 
-(** [ticker r] moves every bot's quote and records a price history snapshot once
-    per [tick_interval] while [r] is playing, like the terminal version,
-    skipping ticks while it is paused. It stops once [r] ends. *)
+(** [ticker r] moves every bot's quote once per [tick_interval] while [r] is
+    playing, like the terminal version, skipping ticks while it is paused. It
+    stops once [r] ends. *)
 and ticker r =
   let* () = Js_of_ocaml_lwt.Lwt_js.sleep tick_interval in
   if not (is_active r) then Lwt.return_unit
   else begin
     if r.game.phase = Game.Playing then begin
       r.last_bids <- bids r.game;
-      r.game <- Game.record_history ~now:(now ()) (Game.tick_bots r.game);
-      refresh r;
-      refresh_history r
+      r.game <- Game.tick_bots r.game;
+      refresh r
     end;
     ticker r
   end
