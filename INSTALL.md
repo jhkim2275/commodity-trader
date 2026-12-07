@@ -56,7 +56,8 @@ If you have the code as a zip file instead, unzip it and `cd` into the
 ## 3. Create an opam switch and install packages
 
 A switch is a separate OCaml installation, so this project can't break any
-other one. Creating it builds OCaml from source, which takes a few minutes.
+other one. Creating it builds OCaml from source, which takes about 10
+minutes.
 
 ```bash
 opam switch create commodity-trader ocaml-base-compiler.5.3.0 -y
@@ -82,8 +83,8 @@ dune build
 dune test
 ```
 
-`dune build` should print nothing. `dune test` should end with
-`Ran: 136 tests` and `OK`.
+`dune build` should print nothing. `dune test` should print how many tests
+ran, then `OK`.
 
 ## 5. Try it in the terminal
 
