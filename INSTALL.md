@@ -88,6 +88,9 @@ ran, then `OK`.
 
 ## 5. Try it in the terminal
 
+To play with buttons instead of typed commands, skip to
+[6. Try it in a browser](#6-try-it-in-a-browser).
+
 ```bash
 dune exec commodity_trader
 ```
