@@ -7,6 +7,8 @@ breaks ties.
 
 Team **Traders**, CS 3110. See [AUTHORS.md](AUTHORS.md).
 
+**Demo video:** [Commodity Trader on YouTube](https://www.youtube.com/watch?v=PwxnONXrq50)
+
 ## Build and run
 
 For step-by-step setup from a fresh machine, including a short example game,
