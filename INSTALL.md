@@ -10,6 +10,7 @@ external services: the headlines and prices are built in.
 | --- | --- |
 | OCaml | 5.3.0 (the `opam` file allows 5.0 or later, but only 5.3.0 was tested) |
 | Tested setup | macOS 26.6 on an Intel Mac, opam 2.5.2, OCaml 5.3.0, dune 3.24.2 |
+| Tested by a teammate | Danny Lin followed these steps on a fresh clone and a fresh opam switch: macOS 15.3 on an Apple Silicon Mac, OCaml 5.3.0 |
 | Should also work | Linux (e.g. Ubuntu 22.04 or later), and Windows through WSL2 with Ubuntu, following the same steps. These were not tested. |
 
 The browser version works in any current browser (Chrome, Firefox, Safari,
